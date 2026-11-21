@@ -11,25 +11,6 @@ import Foundation
 
 // MARK: - Update / protocol
 
-struct DownloadTaskUpdate {
-    var taskID: UUID
-    var kind: DownloadTaskKind
-    var title: String?
-    var status: DownloadTaskStatus
-    var progress: Double
-    var downloadedBytes: Int64
-    var totalBytes: Int64
-    var downloadSpeed: Int64
-    var uploadSpeed: Int64
-    var etaSeconds: Int?
-    var errorMessage: String?
-    var engineTaskID: String?
-    var filePaths: [String]
-    var files: [DownloadFileProgress]
-    var isStreaming: Bool
-    var streamPath: String?
-}
-
 protocol DownloadEngine: AnyObject {
     func add(task: DownloadTask) async throws -> String?
     func start(task: DownloadTask) async throws
@@ -819,7 +800,7 @@ final class HTTPDownloadEngine: NSObject, DownloadEngine, URLSessionDownloadDele
 
 // MARK: - Transmission engine
 
-final class TransmissionRPCEngine: DownloadEngine {
+final class TransmissionRPCEngine: DownloadEngine, BTEngine {
 
     private let lock = NSLock()
     private var configuration: TransmissionRPCConfiguration
@@ -848,6 +829,24 @@ final class TransmissionRPCEngine: DownloadEngine {
     func checkAvailability() async throws -> TransmissionSessionInfo {
         try await clientSnapshot().sessionGet()
     }
+
+    func availableVersion() async throws -> String {
+        try await checkAvailability().version
+    }
+
+    func applyLimits(downloadKBps: Int, uploadKBps: Int, seedRatio: Double) async throws {
+        let limits = TransmissionTransferLimits(
+            downloadKBps: downloadKBps,
+            uploadKBps: uploadKBps,
+            seedRatio: seedRatio
+        )
+        let client = TransmissionRPCClient(configuration: currentConfiguration())
+        try await client.sessionSet(limits: limits)
+    }
+
+    func updateConfiguration() async {}
+
+    func shutdown() async {}
 
     // MARK: Protocol
 

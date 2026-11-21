@@ -23,6 +23,7 @@ final class DownloadLimitsSheetViewController: ViewController {
     private let cancelButton = NSButton(title: "", target: nil, action: nil)
     private let statusLabel = NSTextField(labelWithString: "")
     private var isApplying = false
+    private var isBuiltin: Bool { manager.preferences.btEngineMode == .builtin }
 
     init(manager: DownloadManager) {
         self.manager = manager
@@ -45,10 +46,9 @@ final class DownloadLimitsSheetViewController: ViewController {
         populate()
         updateApplyAvailability()
         if manager.preferences.enableBT {
-            statusLabel.stringValue = NSLocalizedString(
-                "修改后点击“应用到 Transmission”立即生效；保存只记住设置。",
-                comment: ""
-            )
+            statusLabel.stringValue = isBuiltin
+                ? NSLocalizedString("修改后点击“应用到内置内核”立即生效；保存只记住设置。", comment: "")
+                : NSLocalizedString("修改后点击“应用到 Transmission”立即生效；保存只记住设置。", comment: "")
         }
     }
 
@@ -58,7 +58,11 @@ final class DownloadLimitsSheetViewController: ViewController {
             font: .systemFont(ofSize: 17, weight: .semibold),
             color: .labelColor
         )
-        let limitsTitle = Self.sectionLabel(NSLocalizedString("Transmission 全局限速", comment: ""))
+        let limitsTitle = Self.sectionLabel(
+            isBuiltin
+                ? NSLocalizedString("内置 BT 内核全局限速", comment: "")
+                : NSLocalizedString("Transmission 全局限速", comment: "")
+        )
         let limitsHint = Self.makeLabel(
             NSLocalizedString("单位 KB/s；0 表示不限制。分享率为上传/下载比值，0 表示不启用。", comment: ""),
             font: .systemFont(ofSize: 10.5),
@@ -79,7 +83,9 @@ final class DownloadLimitsSheetViewController: ViewController {
         uploadField.setAccessibilityIdentifier(AccessibilityID.Download.limitsUpload)
         seedRatioField.setAccessibilityIdentifier(AccessibilityID.Download.limitsSeedRatio)
 
-        applyButton.title = NSLocalizedString("应用到 Transmission", comment: "")
+        applyButton.title = isBuiltin
+            ? NSLocalizedString("应用到内置内核", comment: "")
+            : NSLocalizedString("应用到 Transmission", comment: "")
         applyButton.bezelStyle = .rounded
         applyButton.controlSize = .small
         applyButton.target = self
@@ -134,6 +140,15 @@ final class DownloadLimitsSheetViewController: ViewController {
             localLabel, localPrefixField, cancelButton, saveButton,
         ]
         views.forEach(view.addSubview)
+
+        if isBuiltin {
+            for view in [
+                seedLabel, seedRatioField, mappingTitle, mappingHint,
+                remoteLabel, remotePrefixField, localLabel, localPrefixField,
+            ] {
+                view.isHidden = true
+            }
+        }
 
         title.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
@@ -296,12 +311,16 @@ final class DownloadLimitsSheetViewController: ViewController {
         statusLabel.textColor = .secondaryLabelColor
         statusLabel.stringValue = NSLocalizedString("正在应用…", comment: "")
 
-        let client = TransmissionRPCClient(configuration: manager.preferences.rpcConfiguration)
         Task { [weak self] in
+            guard let self else { return }
             do {
-                try await client.sessionSet(limits: limits)
+                if self.isBuiltin {
+                    try await self.applyBuiltinLimits(limits)
+                } else {
+                    let client = TransmissionRPCClient(configuration: self.manager.preferences.rpcConfiguration)
+                    try await client.sessionSet(limits: limits)
+                }
                 DispatchQueue.main.async {
-                    guard let self else { return }
                     self.isApplying = false
                     self.updateApplyAvailability()
                     self.manager.preferences.setTransferLimits(
@@ -311,15 +330,13 @@ final class DownloadLimitsSheetViewController: ViewController {
                     )
                     self.statusLabel.textColor = .systemGreen
                     self.statusLabel.stringValue = String(
-                        format: NSLocalizedString("已应用：下载 %@ · 上传 %@ · 分享率 %@", comment: ""),
+                        format: NSLocalizedString("已应用：下载 %@ · 上传 %@", comment: ""),
                         Self.limitText(limits.downloadKBps),
-                        Self.limitText(limits.uploadKBps),
-                        limits.seedRatio > 0 ? Self.ratioText(limits.seedRatio) : NSLocalizedString("不限", comment: "")
+                        Self.limitText(limits.uploadKBps)
                     )
                 }
             } catch {
                 DispatchQueue.main.async {
-                    guard let self else { return }
                     self.isApplying = false
                     self.updateApplyAvailability()
                     self.statusLabel.textColor = .systemRed
@@ -332,6 +349,22 @@ final class DownloadLimitsSheetViewController: ViewController {
         }
     }
 
+    private func applyBuiltinLimits(_ limits: TransmissionTransferLimits) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            manager.applyBTCLimits(
+                downloadKBps: limits.downloadKBps,
+                uploadKBps: limits.uploadKBps,
+                seedRatio: limits.seedRatio
+            ) { error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume()
+                }
+            }
+        }
+    }
+
     @objc private func saveTapped() {
         guard let limits = parseLimits() else { return }
         manager.preferences.setTransferLimits(
@@ -339,10 +372,12 @@ final class DownloadLimitsSheetViewController: ViewController {
             uploadKBps: limits.uploadKBps,
             seedRatio: limits.seedRatio
         )
-        manager.preferences.setRemotePathMapping(
-            remotePrefix: remotePrefixField.stringValue,
-            localPrefix: localPrefixField.stringValue
-        )
+        if !isBuiltin {
+            manager.preferences.setRemotePathMapping(
+                remotePrefix: remotePrefixField.stringValue,
+                localPrefix: localPrefixField.stringValue
+            )
+        }
         onSaved?()
         dismiss(self)
     }

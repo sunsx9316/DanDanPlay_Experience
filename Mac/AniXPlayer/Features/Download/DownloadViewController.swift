@@ -967,7 +967,9 @@ final class DownloadViewController: ViewController {
             case .unknown:
                 btBanner.configure(
                     title: NSLocalizedString("BT 内核尚未检测", comment: ""),
-                    detail: NSLocalizedString("磁力/种子需要本机 transmission-daemon；点击重试检测，或在下载设置中配置 RPC。", comment: ""),
+                    detail: manager.preferences.btEngineMode == .builtin
+                        ? NSLocalizedString("内置 BT 内核尚未就绪；点击重试检测，或在下载设置中查看状态。", comment: "")
+                        : NSLocalizedString("磁力/种子需要本机 transmission-daemon；点击重试检测，或在下载设置中配置 RPC。", comment: ""),
                     isChecking: false,
                     showRetry: true,
                     showInstallHelp: true,
@@ -976,12 +978,14 @@ final class DownloadViewController: ViewController {
                 visible = true
             case .unavailable(let message):
                 btBanner.configure(
-                    title: NSLocalizedString("未检测到可用的 BT 内核", comment: ""),
-                    detail: String(
-                        format: NSLocalizedString("%@ 安装：%@，启动 transmission-daemon 后重试。", comment: ""),
-                        message,
-                        "brew install transmission"
-                    ),
+                    title: NSLocalizedString("BT 内核暂不可用", comment: ""),
+                    detail: manager.preferences.btEngineMode == .builtin
+                        ? message
+                        : String(
+                            format: NSLocalizedString("%@ 安装：%@，启动 transmission-daemon 后重试。", comment: ""),
+                            message,
+                            "brew install transmission"
+                        ),
                     isChecking: false,
                     showRetry: true,
                     showInstallHelp: true,
@@ -1305,6 +1309,8 @@ final class DownloadViewController: ViewController {
                 enableBT: draft.enableBT,
                 maxConcurrentDownloads: draft.maxConcurrentDownloads
             )
+            self.manager.preferences.setBTEngineMode(draft.btEngineMode)
+            self.manager.preferences.setPauseAfterCompletion(draft.pauseAfterCompletion)
             self.manager.preferences.setNotificationsEnabled(draft.notificationsEnabled)
             if draft.notificationsEnabled {
                 DownloadNotifier.shared.requestAuthorizationIfNeeded(

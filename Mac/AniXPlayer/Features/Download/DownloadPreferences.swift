@@ -221,6 +221,20 @@ enum TransmissionCredentialStoreFactory {
 
 // MARK: - Preferences
 
+enum BTEngineMode: String, Codable, CaseIterable {
+    case builtin
+    case external
+
+    var displayName: String {
+        switch self {
+        case .builtin:
+            return NSLocalizedString("内置（推荐）", comment: "")
+        case .external:
+            return NSLocalizedString("外部 Transmission", comment: "")
+        }
+    }
+}
+
 final class DownloadPreferences {
 
     static let shared = DownloadPreferences()
@@ -237,6 +251,8 @@ final class DownloadPreferences {
         static let maxConcurrent = "download.maxConcurrent"
         static let notificationsEnabled = "download.notificationsEnabled"
         static let btOnboardingDismissed = "download.btOnboardingDismissed"
+        static let btEngineMode = "download.btEngineMode"
+        static let pauseAfterCompletion = "download.pauseAfterCompletion"
         static let downloadSpeedLimitKBps = "download.speedLimit.downloadKBps"
         static let uploadSpeedLimitKBps = "download.speedLimit.uploadKBps"
         static let seedRatioLimit = "download.seedRatioLimit"
@@ -311,6 +327,40 @@ final class DownloadPreferences {
     }
 
     // MARK: BT
+
+    var btEngineMode: BTEngineMode {
+        if let raw = defaults.string(forKey: Key.btEngineMode),
+           let mode = BTEngineMode(rawValue: raw) {
+            return mode
+        }
+        return Self.defaultBTEngineMode(defaults: defaults)
+    }
+
+    func setBTEngineMode(_ mode: BTEngineMode) {
+        defaults.set(mode.rawValue, forKey: Key.btEngineMode)
+    }
+
+    /// 没有显式选择时：老用户（配置过 RPC 或走过 BT 引导）留在外部模式，新安装用内置。
+    static func defaultBTEngineMode(defaults: UserDefaults) -> BTEngineMode {
+        let legacyKeys = [
+            "download.rpcHost",
+            "download.rpcPort",
+            "download.rpcUsername",
+            "download.btOnboardingDismissed"
+        ]
+        return legacyKeys.contains { defaults.object(forKey: $0) != nil } ? .external : .builtin
+    }
+
+    var pauseAfterCompletion: Bool {
+        if defaults.object(forKey: Key.pauseAfterCompletion) == nil {
+            return true
+        }
+        return defaults.bool(forKey: Key.pauseAfterCompletion)
+    }
+
+    func setPauseAfterCompletion(_ enabled: Bool) {
+        defaults.set(enabled, forKey: Key.pauseAfterCompletion)
+    }
 
     var enableBT: Bool {
         if defaults.object(forKey: Key.enableBT) == nil {

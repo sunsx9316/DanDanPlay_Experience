@@ -55,7 +55,7 @@ final class DownloadManager {
 
     private let store: DownloadStore?
     private let httpEngine: HTTPDownloadEngine
-    private let btEngine: TransmissionRPCEngine
+    private let btEngine: BTEngineRouter
     private let notifier: DownloadNotifier
 
     private var refreshTimer: Timer?
@@ -89,7 +89,7 @@ final class DownloadManager {
         }
 
         httpEngine = HTTPDownloadEngine()
-        btEngine = TransmissionRPCEngine(configuration: preferences.rpcConfiguration)
+        btEngine = BTEngineRouter(preferences: preferences)
         httpEngine.onUpdate = { [weak self] updates in
             guard let self else { return }
             self.apply(updates: updates)
@@ -193,7 +193,7 @@ final class DownloadManager {
         let enabled = preferences.enableBT
         let wasEnabled = lastKnownEnableBT
         lastKnownEnableBT = enabled
-        btEngine.update(configuration: preferences.rpcConfiguration)
+        Task { await btEngine.updateConfiguration() }
 
         if wasEnabled && !enabled {
             pauseBTTasksForDisabledIntegration()
@@ -663,12 +663,13 @@ final class DownloadManager {
 
         btState = .checking
         notifyChange()
-        btEngine.update(configuration: preferences.rpcConfiguration)
+        Task { await btEngine.updateConfiguration() }
 
         Task { [weak self] in
             guard let self else { return }
             do {
-                let info = try await self.btEngine.checkAvailability()
+                await self.btEngine.updateConfiguration()
+                let version = try await self.btEngine.availableVersion()
                 self.onMain {
                     guard self.preferences.enableBT else {
                         self.btState = .unavailable(DownloadEngineError.btDisabled.localizedDescription)
@@ -676,13 +677,14 @@ final class DownloadManager {
                         completion?(.failure(DownloadEngineError.btDisabled))
                         return
                     }
-                    self.btState = .available(info.version)
+                    self.btState = .available(version)
                     self.lastErrorMessage = nil
                     if self.preferences.btOnboardingDismissed {
                         self.preferences.setBTOnboardingDismissed(false)
                     }
                     self.notifyChange()
-                    completion?(.success(info.version))
+                    completion?(.success(version))
+                    self.reconcileBuiltinBT()
                     self.startQueuedTasksIfNeeded()
                 }
             } catch {
@@ -876,8 +878,8 @@ final class DownloadManager {
             guard let self else { return }
             do {
                 if !self.btState.isAvailable {
-                    let info = try await self.btEngine.checkAvailability()
-                    self.onMain { self.btState = .available(info.version) }
+                    let version = try await self.btEngine.availableVersion()
+                    self.onMain { self.btState = .available(version) }
                 }
 
                 var working = queued
@@ -1020,7 +1022,7 @@ final class DownloadManager {
                   !startingTaskIDs.contains(task.id) else {
                 return false
             }
-            if task.status == .downloading {
+            if task.status == .downloading || task.status == .seeding {
                 return true
             }
             if task.status == .queued {
@@ -1309,7 +1311,48 @@ final class DownloadManager {
     }
 
     func canChangeFilePriority(for task: DownloadTask) -> Bool {
-        canSelectFiles(for: task)
+        canSelectFiles(for: task) && !btEngine.isUsingBuiltin
+    }
+
+    /// 内置模式下把限速写到进程内会话；外部模式走 RPC。
+    func applyBTCLimits(
+        downloadKBps: Int,
+        uploadKBps: Int,
+        seedRatio: Double,
+        completion: ((Error?) -> Void)? = nil
+    ) {
+        Task { [weak self] in
+            do {
+                try await self?.btEngine.applyLimits(
+                    downloadKBps: downloadKBps,
+                    uploadKBps: uploadKBps,
+                    seedRatio: seedRatio
+                )
+                self?.onMain { completion?(nil) }
+            } catch {
+                self?.onMain { completion?(error) }
+            }
+        }
+    }
+
+    /// 退出前尽量持久化并停止内核。
+    func shutdown() {
+        let semaphore = DispatchSemaphore(value: 0)
+        Task { [btEngine] in
+            await btEngine.shutdown()
+            semaphore.signal()
+        }
+        _ = semaphore.wait(timeout: .now() + 2)
+    }
+
+    private func reconcileBuiltinBT() {
+        guard btEngine.isUsingBuiltin else { return }
+        let active = tasks.filter { $0.kind.isBitTorrent && $0.status == .downloading }
+        for task in active {
+            Task { [weak self] in
+                try? await self?.btEngine.start(task: task)
+            }
+        }
     }
 
     func setFilePriority(taskID: UUID, path: String, priority: TransmissionFilePriority) {

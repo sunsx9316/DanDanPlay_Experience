@@ -21,6 +21,7 @@ final class DownloadAddSheetViewController: ViewController {
     var onDismiss: (() -> Void)?
 
     private let sourceField = NSTextField()
+    private let rpcTitleView = NSTextField(labelWithString: "")
     private let savePathLabel = NSTextField(labelWithString: "")
     private let statusLabel = NSTextField(labelWithString: "")
     private let btSetupButton = NSButton(title: "", target: nil, action: nil)
@@ -338,6 +339,8 @@ struct DownloadSettingsDraft {
     var maxConcurrentDownloads: Int
     var notificationsEnabled: Bool
     var resetBTOnboarding: Bool
+    var btEngineMode: BTEngineMode
+    var pauseAfterCompletion: Bool
 }
 
 final class DownloadSettingsSheetViewController: ViewController {
@@ -348,6 +351,14 @@ final class DownloadSettingsSheetViewController: ViewController {
 
     private let preferences: DownloadPreferences
     private let enableBTCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let engineModeControl = NSSegmentedControl(
+        labels: [BTEngineMode.builtin.displayName, BTEngineMode.external.displayName],
+        trackingMode: .selectOne,
+        target: nil,
+        action: nil
+    )
+    private let pauseAfterCompletionCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let engineHintLabel = NSTextField(labelWithString: "")
     private let hostField = NSTextField()
     private let portField = NSTextField()
     private let usernameField = NSTextField()
@@ -359,6 +370,7 @@ final class DownloadSettingsSheetViewController: ViewController {
     private let connectionLabel = NSTextField(labelWithString: "")
     private let resetOnboardingButton = NSButton(title: "", target: nil, action: nil)
     private let advancedButton = NSButton(title: "", target: nil, action: nil)
+    private let rpcTitleView = NSTextField(labelWithString: "")
     private let savePathLabel = NSTextField(labelWithString: "")
     private let concurrentPopup = NSPopUpButton()
     private let notificationsCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
@@ -408,10 +420,29 @@ final class DownloadSettingsSheetViewController: ViewController {
             color: .labelColor
         )
 
-        enableBTCheckbox.title = NSLocalizedString("启用 BT（磁力 / 种子，需要本机 transmission-daemon）", comment: "")
+        enableBTCheckbox.title = NSLocalizedString("启用 BT（磁力 / 种子）", comment: "")
         enableBTCheckbox.setAccessibilityIdentifier(AccessibilityID.Download.settingsEnableBT)
+        engineModeControl.target = self
+        engineModeControl.action = #selector(engineModeChanged)
+        engineModeControl.setAccessibilityIdentifier(AccessibilityID.Download.settingsEngineMode)
+        pauseAfterCompletionCheckbox.title = NSLocalizedString("下载完成后自动暂停", comment: "")
+        pauseAfterCompletionCheckbox.setAccessibilityIdentifier(
+            AccessibilityID.Download.settingsPauseAfterCompletion
+        )
+        engineHintLabel.font = .systemFont(ofSize: 10.5)
+        engineHintLabel.textColor = .secondaryLabelColor
+        engineHintLabel.lineBreakMode = .byWordWrapping
+        engineHintLabel.maximumNumberOfLines = 2
 
-        let rpcTitle = Self.sectionLabel(NSLocalizedString("Transmission RPC", comment: ""))
+        let engineModeTitle = Self.makeLabel(
+            NSLocalizedString("BT 内核", comment: ""),
+            font: .systemFont(ofSize: 11.5),
+            color: .secondaryLabelColor
+        )
+        let rpcTitle = rpcTitleView
+        rpcTitle.stringValue = NSLocalizedString("Transmission RPC（外部模式）", comment: "")
+        rpcTitle.font = .systemFont(ofSize: 12, weight: .semibold)
+        rpcTitle.textColor = .labelColor
         hostField.placeholderString = "127.0.0.1"
         hostField.setAccessibilityIdentifier(AccessibilityID.Download.settingsHost)
         portField.placeholderString = "9091"
@@ -425,6 +456,13 @@ final class DownloadSettingsSheetViewController: ViewController {
         let portLabel = Self.makeLabel(NSLocalizedString("端口", comment: ""), font: .systemFont(ofSize: 11.5), color: .secondaryLabelColor)
         let userLabel = Self.makeLabel(NSLocalizedString("用户名", comment: ""), font: .systemFont(ofSize: 11.5), color: .secondaryLabelColor)
         let passwordLabel = Self.makeLabel(NSLocalizedString("密码", comment: ""), font: .systemFont(ofSize: 11.5), color: .secondaryLabelColor)
+
+        rpcRelatedViews = [
+            rpcTitle, hostLabel, hostField, portLabel, portField,
+            userLabel, usernameField, passwordLabel, passwordField,
+            clearPasswordButton, httpsCheckbox, sequentialCheckbox,
+            testConnectionButton, connectionLabel, resetOnboardingButton,
+        ]
 
         clearPasswordButton.title = NSLocalizedString("清除已保存密码", comment: "")
         clearPasswordButton.bezelStyle = .inline
@@ -544,7 +582,8 @@ final class DownloadSettingsSheetViewController: ViewController {
         saveButton.setAccessibilityIdentifier(AccessibilityID.Download.settingsSave)
 
         let views: [NSView] = [
-            title, enableBTCheckbox, rpcTitle,
+            title, enableBTCheckbox, engineModeTitle, engineModeControl,
+            pauseAfterCompletionCheckbox, engineHintLabel, rpcTitle,
             hostLabel, hostField, portLabel, portField,
             userLabel, usernameField, passwordLabel, passwordField,
             clearPasswordButton, httpsCheckbox, sequentialCheckbox,
@@ -566,9 +605,29 @@ final class DownloadSettingsSheetViewController: ViewController {
             make.top.equalTo(title.snp.bottom).offset(12)
         }
 
+        engineModeTitle.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(24)
+            make.centerY.equalTo(engineModeControl)
+            make.width.equalTo(60)
+        }
+        engineModeControl.snp.makeConstraints { make in
+            make.leading.equalTo(engineModeTitle.snp.trailing).offset(8)
+            make.top.equalTo(enableBTCheckbox.snp.bottom).offset(10)
+            make.width.equalTo(300)
+        }
+        pauseAfterCompletionCheckbox.snp.makeConstraints { make in
+            make.leading.equalTo(engineModeControl.snp.trailing).offset(16)
+            make.centerY.equalTo(engineModeControl)
+        }
+        pauseAfterCompletionCheckbox.setContentCompressionResistancePriority(.required, for: .horizontal)
+        engineHintLabel.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(24)
+            make.trailing.equalToSuperview().offset(-24)
+            make.top.equalTo(engineModeControl.snp.bottom).offset(4)
+        }
         rpcTitle.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
-            make.top.equalTo(enableBTCheckbox.snp.bottom).offset(14)
+            make.top.equalTo(engineHintLabel.snp.bottom).offset(10)
         }
         hostLabel.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
@@ -710,6 +769,9 @@ final class DownloadSettingsSheetViewController: ViewController {
 
     private func populate() {
         enableBTCheckbox.state = preferences.enableBT ? .on : .off
+        engineModeControl.selectedSegment = preferences.btEngineMode == .builtin ? 0 : 1
+        pauseAfterCompletionCheckbox.state = preferences.pauseAfterCompletion ? .on : .off
+        updateEngineModeVisibility()
         hostField.stringValue = preferences.rpcHost
         portField.stringValue = "\(preferences.rpcPort)"
         usernameField.stringValue = preferences.rpcUsername
@@ -721,6 +783,27 @@ final class DownloadSettingsSheetViewController: ViewController {
         notificationsCheckbox.target = self
         notificationsCheckbox.action = #selector(notificationsToggled)
         updateSavePathLabel()
+    }
+
+    private var isBuiltinMode: Bool {
+        engineModeControl.selectedSegment == 0
+    }
+
+    private var rpcRelatedViews: [NSView] = []
+
+    private func updateEngineModeVisibility() {
+        let hidden = isBuiltinMode
+        for view in rpcRelatedViews {
+            view.isHidden = hidden
+        }
+        pauseAfterCompletionCheckbox.isHidden = !isBuiltinMode
+        engineHintLabel.stringValue = hidden
+            ? NSLocalizedString("使用 App 自带的 BT 内核，无需安装或运行 Transmission。", comment: "")
+            : NSLocalizedString("内置内核也可用；切换后无需再运行 Transmission。", comment: "")
+    }
+
+    @objc private func engineModeChanged() {
+        updateEngineModeVisibility()
     }
 
     private func refreshNotificationAuthorization() {
@@ -904,8 +987,13 @@ final class DownloadSettingsSheetViewController: ViewController {
 
     @objc private func saveTapped() {
         guard !isSaving else { return }
-        guard let port = Int(portField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
-              (1...65535).contains(port) else {
+        let port: Int
+        if isBuiltinMode {
+            port = preferences.rpcPort
+        } else if let parsed = Int(portField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
+                  (1...65535).contains(parsed) {
+            port = parsed
+        } else {
             statusLabel.textColor = .systemRed
             statusLabel.stringValue = NSLocalizedString("端口必须是 1–65535 之间的整数", comment: "")
             portField.becomeFirstResponder()
@@ -933,8 +1021,28 @@ final class DownloadSettingsSheetViewController: ViewController {
             saveBookmark: saveBookmark,
             maxConcurrentDownloads: max(1, concurrentPopup.indexOfSelectedItem + 1),
             notificationsEnabled: notificationsCheckbox.state == .on,
-            resetBTOnboarding: resetBTOnboarding
+            resetBTOnboarding: resetBTOnboarding,
+            btEngineMode: isBuiltinMode ? .builtin : .external,
+            pauseAfterCompletion: pauseAfterCompletionCheckbox.state == .on
         )
+
+        if draft.btEngineMode == .builtin, preferences.btEngineMode != .builtin {
+            let active = DownloadManager.shared.tasks.filter {
+                $0.kind.isBitTorrent && ($0.status.isActive || $0.status == .seeding)
+            }
+            if !active.isEmpty {
+                let alert = NSAlert()
+                alert.messageText = NSLocalizedString("切换到内置内核", comment: "")
+                alert.informativeText = NSLocalizedString(
+                    "当前有正在进行的 BT 任务。为避免两个内核同时写文件，切换前会先暂停这些任务；之后可在内置内核里继续。",
+                    comment: ""
+                )
+                alert.addButton(withTitle: NSLocalizedString("暂停并切换", comment: ""))
+                alert.addButton(withTitle: NSLocalizedString("取消", comment: ""))
+                guard alert.runModal() == .alertFirstButtonReturn else { return }
+                DownloadManager.shared.pause(ids: active.map(\.id))
+            }
+        }
 
         guard let onSave else { return }
         isSaving = true
