@@ -752,7 +752,7 @@ final class HTTPDownloadEngine: NSObject, DownloadEngine, URLSessionDownloadDele
 
 // MARK: - Transmission engine
 
-final class TransmissionRPCEngine: DownloadEngine, BTEngine {
+final class TransmissionRPCEngine: DownloadEngine {
 
     private let lock = NSLock()
     private var configuration: TransmissionRPCConfiguration
@@ -781,24 +781,6 @@ final class TransmissionRPCEngine: DownloadEngine, BTEngine {
     func checkAvailability() async throws -> TransmissionSessionInfo {
         try await clientSnapshot().sessionGet()
     }
-
-    func availableVersion() async throws -> String {
-        try await checkAvailability().version
-    }
-
-    func applyLimits(downloadKBps: Int, uploadKBps: Int, seedRatio: Double) async throws {
-        let limits = TransmissionTransferLimits(
-            downloadKBps: downloadKBps,
-            uploadKBps: uploadKBps,
-            seedRatio: seedRatio
-        )
-        let client = TransmissionRPCClient(configuration: currentConfiguration())
-        try await client.sessionSet(limits: limits)
-    }
-
-    func updateConfiguration() async {}
-
-    func shutdown() async {}
 
     // MARK: Protocol
 

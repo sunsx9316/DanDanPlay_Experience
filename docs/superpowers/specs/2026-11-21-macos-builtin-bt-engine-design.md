@@ -1,6 +1,6 @@
 # macOS 内置 BT 内核（librqbit 进程内 + 独立 SPM 包）设计
 
-> 状态：已确认（2026-11-21）；2026-11-21 晚调整：外部 Transmission 恢复为默认，内置内核保留为“实验”选项；新增 Transmission RPC 自动配置与手动引导。
+> 状态：**已撤回内置内核**（2026-11-21 晚）。App 恢复为仅使用外部 Transmission；新增 Transmission RPC 自动配置与手动引导。内置 librqbit/AniXBTKit 代码与 SPM 依赖已从主工程删除，`~/Dev/AniXBTKit` 仓库仅保留作历史参考。
 > 范围：仅 macOS 下载中心；iOS / tvOS 代码与行为不变。
 > 背景：上一版下载中心把 BT 交给外部 `transmission-daemon`，用户必须另装一个 App 并手动开启 RPC。实际使用被反馈为“一个 App 依赖另一个 App，很奇怪”。本设计把 BT 内核做成 App 自带的进程内库。
 

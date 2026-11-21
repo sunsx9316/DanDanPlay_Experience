@@ -36,7 +36,6 @@ enum DownloadTaskKind: String, Codable, CaseIterable {
 enum DownloadTaskStatus: String, Codable, CaseIterable {
     case queued
     case downloading
-    case seeding
     case paused
     case stopped
     case completed
@@ -48,8 +47,6 @@ enum DownloadTaskStatus: String, Codable, CaseIterable {
             return NSLocalizedString("等待中", comment: "")
         case .downloading:
             return NSLocalizedString("下载中", comment: "")
-        case .seeding:
-            return NSLocalizedString("做种中", comment: "")
         case .paused:
             return NSLocalizedString("已暂停", comment: "")
         case .stopped:
@@ -70,18 +67,18 @@ enum DownloadTaskStatus: String, Codable, CaseIterable {
     }
 
     var canPause: Bool {
-        self == .queued || self == .downloading || self == .seeding
+        self == .queued || self == .downloading
     }
 
     var canStop: Bool {
-        self == .queued || self == .downloading || self == .seeding || self == .paused
+        self == .queued || self == .downloading || self == .paused
     }
 
     var canStart: Bool {
         switch self {
         case .paused, .stopped, .failed:
             return true
-        case .queued, .downloading, .seeding, .completed:
+        case .queued, .downloading, .completed:
             // 已完成的任务可能对应已写入磁盘的文件；再次开始会生成第二份文件，
             // 因此必须显式删除或重新添加，绝不静默重启。
             return false
@@ -99,7 +96,6 @@ enum DownloadTaskStatus: String, Codable, CaseIterable {
              (.queued, .failed):
             return true
         case (.downloading, .queued),
-             (.downloading, .seeding),
              (.downloading, .paused),
              (.downloading, .stopped),
              (.downloading, .completed),
@@ -107,19 +103,12 @@ enum DownloadTaskStatus: String, Codable, CaseIterable {
             return true
         case (.paused, .queued),
              (.paused, .downloading),
-             (.paused, .seeding),
              (.paused, .stopped),
              (.paused, .completed),
              (.paused, .failed):
             return true
-        case (.seeding, .paused),
-             (.seeding, .stopped),
-             (.seeding, .completed),
-             (.seeding, .failed):
-            return true
         case (.stopped, .queued),
              (.stopped, .downloading),
-             (.stopped, .seeding),
              (.stopped, .completed),
              (.stopped, .failed):
             return true
@@ -1126,7 +1115,6 @@ enum DownloadFilter: String, CaseIterable {
         case .active:
             return task.status == .queued
                 || task.status == .downloading
-                || task.status == .seeding
                 || task.status == .paused
                 || task.status == .stopped
         case .completed:
@@ -1233,12 +1221,11 @@ enum DownloadQueryLogic {
     private static func statusRank(_ status: DownloadTaskStatus) -> Int {
         switch status {
         case .downloading: return 0
-        case .seeding: return 1
-        case .queued: return 2
-        case .paused: return 3
-        case .stopped: return 4
-        case .failed: return 5
-        case .completed: return 6
+        case .queued: return 1
+        case .paused: return 2
+        case .stopped: return 3
+        case .failed: return 4
+        case .completed: return 5
         }
     }
 }

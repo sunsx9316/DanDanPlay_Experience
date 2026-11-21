@@ -148,7 +148,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {
-        DownloadManager.shared.shutdown()
         ANXLogHelper.close()
     }
     

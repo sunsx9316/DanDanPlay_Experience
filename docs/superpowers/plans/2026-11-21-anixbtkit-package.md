@@ -1,3 +1,5 @@
+> 历史计划（2026-11-21 已撤回内置内核，仅作记录）。
+
 # AniXBTKit（librqbit SPM 包）Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

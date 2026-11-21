@@ -670,8 +670,7 @@ final class DownloadViewController: ViewController {
             self.updateBTBanner()
         }
         btBanner.onWebsite = {
-            if self.manager.preferences.btEngineMode == .external,
-               TransmissionSetup.isInstalled {
+            if TransmissionSetup.isInstalled {
                 TransmissionSetup.openApp()
             } else if let url = URL(string: "https://transmissionbt.com/") {
                 NSWorkspace.shared.open(url)
@@ -970,54 +969,46 @@ final class DownloadViewController: ViewController {
             case .unknown:
                 btBanner.configure(
                     title: NSLocalizedString("BT 内核尚未检测", comment: ""),
-                    detail: manager.preferences.btEngineMode == .builtin
-                        ? NSLocalizedString("内置 BT 内核尚未就绪；点击重试检测，或在下载设置中查看状态。", comment: "")
-                        : NSLocalizedString("磁力/种子需要本机 transmission-daemon；点击重试检测，或在下载设置中配置 RPC。", comment: ""),
+                    detail: NSLocalizedString("磁力/种子需要 Transmission；点击重试检测，App 会尝试自动开启 RPC，或在下载设置中手动配置。", comment: ""),
                     isChecking: false,
                     showRetry: true,
                     showInstallHelp: true,
                     showSettings: true
                 )
                 visible = true
-            case .unavailable(let message):
-                let isExternal = manager.preferences.btEngineMode == .external
-                let installed = isExternal && TransmissionSetup.isInstalled
-                if isExternal {
-                    btBanner.copyCommand = installed
-                        ? TransmissionSetup.manualCommand
-                        : "brew install --cask transmission"
-                    btBanner.copyButtonTitle = installed
-                        ? NSLocalizedString("复制配置命令", comment: "")
-                        : NSLocalizedString("复制安装命令", comment: "")
-                    btBanner.websiteButtonTitle = installed
-                        ? NSLocalizedString("打开 Transmission", comment: "")
-                        : NSLocalizedString("Transmission 下载页", comment: "")
-                }
-                let title: String
+            case .unavailable:
+                let installed = TransmissionSetup.isInstalled
+                btBanner.copyCommand = installed
+                    ? TransmissionSetup.manualCommand
+                    : "brew install --cask transmission"
+                btBanner.copyButtonTitle = installed
+                    ? NSLocalizedString("复制配置命令", comment: "")
+                    : NSLocalizedString("复制安装命令", comment: "")
+                btBanner.websiteButtonTitle = installed
+                    ? NSLocalizedString("打开 Transmission", comment: "")
+                    : NSLocalizedString("Transmission 下载页", comment: "")
+                let title = installed
+                    ? NSLocalizedString("Transmission RPC 未开启", comment: "")
+                    : NSLocalizedString("未检测到 Transmission", comment: "")
                 let detail: String
                 if installed {
-                    title = NSLocalizedString("Transmission RPC 未开启", comment: "")
                     detail = manager.transmissionSetupHint
                         ?? NSLocalizedString(
                             "已检测到 Transmission，但 RPC 不可用。打开 Transmission → 设置 → 远程，勾选“允许远程访问”，端口 9091；或点“复制配置命令”后在终端执行。",
                             comment: ""
                         )
-                } else if isExternal {
-                    title = NSLocalizedString("未检测到 Transmission", comment: "")
+                } else {
                     detail = NSLocalizedString(
-                        "安装 Transmission 后点“重试检测”，App 会尝试自动开启 RPC；也可以在设置里切换到内置内核。",
+                        "安装 Transmission 后点“重试检测”，App 会尝试自动开启 RPC。",
                         comment: ""
                     )
-                } else {
-                    title = NSLocalizedString("BT 内核暂不可用", comment: "")
-                    detail = message
                 }
                 btBanner.configure(
                     title: title,
                     detail: detail,
                     isChecking: false,
                     showRetry: true,
-                    showInstallHelp: isExternal,
+                    showInstallHelp: true,
                     showSettings: true
                 )
                 visible = true
@@ -1338,8 +1329,6 @@ final class DownloadViewController: ViewController {
                 enableBT: draft.enableBT,
                 maxConcurrentDownloads: draft.maxConcurrentDownloads
             )
-            self.manager.preferences.setBTEngineMode(draft.btEngineMode)
-            self.manager.preferences.setPauseAfterCompletion(draft.pauseAfterCompletion)
             self.manager.preferences.setNotificationsEnabled(draft.notificationsEnabled)
             if draft.notificationsEnabled {
                 DownloadNotifier.shared.requestAuthorizationIfNeeded(
