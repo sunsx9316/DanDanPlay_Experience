@@ -148,6 +148,57 @@ enum DownloadStateTransitionError: LocalizedError, Equatable {
     }
 }
 
+// MARK: - Engine errors
+
+enum DownloadEngineError: LocalizedError {
+    case invalidURL(String)
+    case btDisabled
+    case btOnboardingRequired(String)
+    case storeUnavailable(String)
+    case unsupportedSource(String)
+    case directoryUnavailable(String)
+    case fileOperation(String)
+    case httpStatus(Int)
+
+    /// 添加 sheet 据此显示“打开 BT 设置”而不是死路错误。
+    var requiresBTSetup: Bool {
+        switch self {
+        case .btDisabled, .btOnboardingRequired:
+            return true
+        default:
+            return false
+        }
+    }
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidURL(let value):
+            return String(format: NSLocalizedString("下载地址无效：%@", comment: ""), value)
+        case .btDisabled:
+            return NSLocalizedString("BT 集成已在设置中关闭，无法添加磁力/种子任务。", comment: "")
+        case .btOnboardingRequired(let message):
+            return String(
+                format: NSLocalizedString("%@ 可点击下方按钮打开 BT 设置。", comment: ""),
+                message
+            )
+        case .storeUnavailable(let message):
+            return String(
+                format: NSLocalizedString("无法写入下载数据库，任务未添加：%@", comment: ""),
+                message
+            )
+        case .unsupportedSource(let value):
+            return String(format: NSLocalizedString("不支持的下载来源：%@", comment: ""), value)
+        case .directoryUnavailable(let path):
+            return String(format: NSLocalizedString("无法访问保存目录：%@", comment: ""), path)
+        case .fileOperation(let message):
+            return String(format: NSLocalizedString("文件操作失败：%@", comment: ""), message)
+        case .httpStatus(let status):
+            return String(format: NSLocalizedString("服务器返回 HTTP %d", comment: ""), status)
+        }
+    }
+}
+
+
 // MARK: - Engine update
 
 struct DownloadTaskUpdate {

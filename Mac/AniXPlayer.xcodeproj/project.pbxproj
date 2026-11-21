@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 55;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -77,6 +77,7 @@
 		3848354E49B8A3CAADBB0CE2 /* SummaryTranscriptParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E4E58AC70F1AF66B1C7E56C /* SummaryTranscriptParser.swift */; };
 		38F761B4442A03D9693CCED1 /* PlayHistoryRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDF0E140EF08FA64FD629D3B /* PlayHistoryRowView.swift */; };
 		39F6F5D4CFE74D6B45A0A40B /* SearchWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7477F7E7A4B033159CBB328 /* SearchWindowController.swift */; };
+		3B40B868BC8F40920003D187 /* RqbitStartTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F279F817954DCB09A79514A0 /* RqbitStartTests.swift */; };
 		3C66BB9E567625BAD0C3DAAC /* OAuthPKCE.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D021EBACA202E6D6AA0847A /* OAuthPKCE.swift */; };
 		3C844F9E26AEADA488BF670C /* AccountEditSheetViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0821D0F2AF5E43F3A720AE55 /* AccountEditSheetViewController.swift */; };
 		3D2D32F025349FE8771575C4 /* DownloadTorrentImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E40F11216A6BB5C63420499 /* DownloadTorrentImporter.swift */; };
@@ -410,6 +411,7 @@
 		BB586AA60600ED3A9727BD01 /* TransmissionRPC.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1695CC51CA581AC0C86510A /* TransmissionRPC.swift */; };
 		BC03AEE02B14A9B9A678EF09 /* BangumiDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF59FB85D6C9BCDC499CA9F9 /* BangumiDetailViewController.swift */; };
 		BC326EEB8D6BEA7423CD363F /* WaterfallLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8A8164DCC940C4A0D30911F /* WaterfallLayout.swift */; };
+		BCFAA96DB962E65F71D8AA7F /* BTEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2E780086F7777E5CF525B9 /* BTEngine.swift */; };
 		BD2A0023AFD868C3ED9FEB21 /* DanmakuListLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D10F4198C55F41FFB70DC41 /* DanmakuListLogic.swift */; };
 		C175F9BF83B83E20AD7B7CA9 /* OAuthCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0BCB8A7E54E3293AC2A7D5 /* OAuthCoreTests.swift */; };
 		C2AFFF468FEBD0A774835FA0 /* Decodable+Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ED047D2023B42D7E46ED40A /* Decodable+Utils.swift */; };
@@ -459,6 +461,7 @@
 		E72007265832C2DFA0BDE718 /* FavoriteUserDataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1709128859FA1F76853962EF /* FavoriteUserDataService.swift */; };
 		E72A55964F82F3AA3452A7DB /* MarkdownRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9FDC2468FC4327E66A47B10 /* MarkdownRenderer.swift */; };
 		E73F5095FB2A6E52DFA74A53 /* BenefitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A58E1DF4E70DB2A27CA3A724 /* BenefitsTests.swift */; };
+		E79D00F034BCC60C141A7522 /* RqbitDownloadEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9AA9270622FAAF789ED4478 /* RqbitDownloadEngine.swift */; };
 		E7CD12F4E9B28F1412E53A33 /* OnlineEpisodeFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D565A6ADEB57D260173CD4 /* OnlineEpisodeFile.swift */; };
 		E9CF36D705339B214966E67E /* AniXBT in Frameworks */ = {isa = PBXBuildFile; productRef = E8695A3139C653E35CD69C35 /* AniXBT */; };
 		EBDF5DF6C5B6D1A4A4228242 /* TimelineSegmentBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F570D00E43C92BE7157B48 /* TimelineSegmentBar.swift */; };
@@ -642,6 +645,7 @@
 		773C8B222AFEC5BDEB37EACC /* PlayerNowPlayingState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PlayerNowPlayingState.swift; path = AniXPlayer/Player/NowPlaying/PlayerNowPlayingState.swift; sourceTree = "<group>"; };
 		7949B8C389D4592B988347CF /* CollectionViewItem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CollectionViewItem.swift; sourceTree = "<group>"; };
 		799BD02803B8F5CA3B3340A4 /* LocalLibraryMediaMetadata.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LocalLibraryMediaMetadata.swift; sourceTree = "<group>"; };
+		7A2E780086F7777E5CF525B9 /* BTEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BTEngine.swift; path = AniXPlayer/Features/Download/BTEngine.swift; sourceTree = "<group>"; };
 		7BCB65B00EB79D4503269564 /* RefreshTokenStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RefreshTokenStore.swift; sourceTree = "<group>"; };
 		7CB486BBD0F0D5E32CE5A4AC /* OnlineSnifferWindowController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OnlineSnifferWindowController.swift; sourceTree = "<group>"; };
 		7CB9B28278FD6BBB9F4B4D97 /* PopUpButton.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PopUpButton.swift; sourceTree = "<group>"; };
@@ -895,6 +899,7 @@
 		C8021E70B53C2B1B31F0F8E8 /* SubtitleTranslationAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SubtitleTranslationAPI.swift; sourceTree = "<group>"; };
 		C8A8164DCC940C4A0D30911F /* WaterfallLayout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WaterfallLayout.swift; sourceTree = "<group>"; };
 		C95EC93F4C8C7EB0A9132D09 /* EpisodeTableViewCell.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EpisodeTableViewCell.swift; sourceTree = "<group>"; };
+		C9AA9270622FAAF789ED4478 /* RqbitDownloadEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RqbitDownloadEngine.swift; path = AniXPlayer/Features/Download/RqbitDownloadEngine.swift; sourceTree = "<group>"; };
 		CDB4F364734C01FAD189AE34 /* MarkdownRenderer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarkdownRenderer.swift; sourceTree = "<group>"; };
 		CF2E393991A8B67540256B2B /* WelcomeOnlineViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WelcomeOnlineViewController.swift; sourceTree = "<group>"; };
 		CFAB56A1B5FBC6570F3AC18F /* Favorite.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Favorite.swift; path = ../Share/CocoaShare/Networking/Favorite/Favorite.swift; sourceTree = "<group>"; };
@@ -930,6 +935,7 @@
 		F1705B7D73B9C09189CED761 /* PlayHistoryReporter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlayHistoryReporter.swift; sourceTree = "<group>"; };
 		F1CD9AE785CD3C855FF117C0 /* KazumiJSONPathTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = KazumiJSONPathTests.swift; path = AniXPlayerTests/KazumiJSONPathTests.swift; sourceTree = "<group>"; };
 		F263CE4E2566F4E16C9DD558 /* AccountProfileService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AccountProfileService.swift; path = ../Share/CocoaShare/Networking/User/AccountProfileService.swift; sourceTree = "<group>"; };
+		F279F817954DCB09A79514A0 /* RqbitStartTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RqbitStartTests.swift; path = AniXPlayerTests/RqbitStartTests.swift; sourceTree = "<group>"; };
 		F33AD90D17EEB04FDCAB17FE /* AccountProfileModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccountProfileModels.swift; sourceTree = "<group>"; };
 		F3EEF97056FAE336502AF485 /* AccountProfileWindowController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccountProfileWindowController.swift; sourceTree = "<group>"; };
 		F497A44E6438238BFAAD4350 /* StoreBackend.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StoreBackend.swift; sourceTree = "<group>"; };
@@ -1001,7 +1007,6 @@
 			children = (
 				9E5733BE12C3EC2AB1AFC2FD /* BangumiQueueViewController.swift */,
 			);
-			name = Queue;
 			path = Queue;
 			sourceTree = "<group>";
 		};
@@ -1018,7 +1023,6 @@
 			children = (
 				8931D23C42EC69830B4F7DAA /* PlaybackSmoke.swift */,
 			);
-			name = PlaybackSmoke;
 			path = PlaybackSmoke;
 			sourceTree = "<group>";
 		};
@@ -1046,7 +1050,6 @@
 				9F6FD01DFF318019FBD77426 /* PlayerNowPlayingState.swift */,
 				827426F34AF7EB4F16EDA3DB /* PlayerNowPlayingCenter.swift */,
 			);
-			name = NowPlaying;
 			path = NowPlaying;
 			sourceTree = "<group>";
 		};
@@ -1128,6 +1131,9 @@
 				139A2692A6E048AA3D94DAF7 /* DownloadPreferences.swift */,
 				76E72E992D7188C945CE8C40 /* RqbitEngineMappingTests.swift */,
 				7F6E0A495A442C667DE82D89 /* RqbitSnapshotMapper.swift */,
+				F279F817954DCB09A79514A0 /* RqbitStartTests.swift */,
+				7A2E780086F7777E5CF525B9 /* BTEngine.swift */,
+				C9AA9270622FAAF789ED4478 /* RqbitDownloadEngine.swift */,
 			);
 			name = AniXPlayerTests;
 			sourceTree = "<group>";
@@ -1140,7 +1146,6 @@
 				1E099EF31F98DC5E28B8FE12 /* MembershipModels.swift */,
 				FFB361E3666E4A6E203B936F /* MembershipStore.swift */,
 			);
-			name = Membership;
 			path = Membership;
 			sourceTree = "<group>";
 		};
@@ -1151,7 +1156,6 @@
 				A7372D7E374F935611C99D2D /* MembershipViewModel.swift */,
 				AD0E44744172149CFE6A96FD /* MembershipWindowController.swift */,
 			);
-			name = Membership;
 			path = Membership;
 			sourceTree = "<group>";
 		};
@@ -1166,7 +1170,6 @@
 				2960917C8C60CDFEF13B12C6 /* TranslationViewController.swift */,
 				2AE53832D3B3B0752A6FF7B3 /* TranslationWindowController.swift */,
 			);
-			name = Translation;
 			path = Translation;
 			sourceTree = "<group>";
 		};
@@ -1183,7 +1186,6 @@
 				FEA861FB21DC6AB13C018F01 /* LocalLibraryMatchEditorViewController.swift */,
 				799BD02803B8F5CA3B3340A4 /* LocalLibraryMediaMetadata.swift */,
 			);
-			name = LocalLibrary;
 			path = LocalLibrary;
 			sourceTree = "<group>";
 		};
@@ -1193,7 +1195,6 @@
 				38EE18FEFE6CDC513777D40E /* BackupDanmakuMerge.swift */,
 				8A2784817A26CA18C4BA2501 /* BackupDanmakuService.swift */,
 			);
-			name = Danmaku;
 			path = Danmaku;
 			sourceTree = "<group>";
 		};
@@ -1219,7 +1220,6 @@
 				8EB7D4CE852386B145945DC9 /* RqbitDownloadEngine.swift */,
 				6891092D194FA833D9858CC4 /* RqbitSnapshotMapper.swift */,
 			);
-			name = Download;
 			path = Download;
 			sourceTree = "<group>";
 		};
@@ -1238,7 +1238,6 @@
 				DEE81841357FA9377CE65F3E /* TrendingModels.swift */,
 				D940FF8F8054F4744B7B6219 /* TrendingNetworkHandle.swift */,
 			);
-			name = Trending;
 			path = Trending;
 			sourceTree = "<group>";
 		};
@@ -1249,7 +1248,6 @@
 				19C1D0136BEE454311CE9195 /* LoginGate.swift */,
 				931C4442A22089698B1559E2 /* MacAuthBootstrap.swift */,
 			);
-			name = Auth;
 			path = Auth;
 			sourceTree = "<group>";
 		};
@@ -1264,7 +1262,6 @@
 				F8EE3C1AA6878F65555AF5DE /* MainSearchSectionViewController.swift */,
 				A4D053F3A536DDEF88028013 /* NowPlayingCardView.swift */,
 			);
-			name = MainShell;
 			path = MainShell;
 			sourceTree = "<group>";
 		};
@@ -1283,7 +1280,6 @@
 				C490D581D15688F96D22205B /* ResourceSearchService.swift */,
 				669BF2AA48E405B15F1BF018 /* ResourceSearchViewController.swift */,
 			);
-			name = ResourceSearch;
 			path = ResourceSearch;
 			sourceTree = "<group>";
 		};
@@ -1294,7 +1290,6 @@
 				5115FE4B0D3484C630A5912F /* PlayHistoryWindow.swift */,
 				BDF0E140EF08FA64FD629D3B /* PlayHistoryRowView.swift */,
 			);
-			name = History;
 			path = History;
 			sourceTree = "<group>";
 		};
@@ -1306,7 +1301,6 @@
 				91DA94659E65B95A816B4C39 /* OAuthCallback.swift */,
 				FBDC23F8D2E3FCD78FCD2020 /* OAuthService.swift */,
 			);
-			name = Auth;
 			path = Auth;
 			sourceTree = "<group>";
 		};
@@ -1316,7 +1310,6 @@
 				3838DF9EFCB15D049F79E622 /* PlayHistoryModels.swift */,
 				8870139E9A2DBC0232B971D0 /* PlayHistoryNetworkHandle.swift */,
 			);
-			name = PlayHistory;
 			path = PlayHistory;
 			sourceTree = "<group>";
 		};
@@ -1325,7 +1318,6 @@
 			children = (
 				369139D050235A467E9363DA /* WelcomeRecentStore.swift */,
 			);
-			name = Welcome;
 			path = Welcome;
 			sourceTree = "<group>";
 		};
@@ -1350,7 +1342,6 @@
 				61B0FE24ED15D513FD31D4F2 /* OnlineDanmakuMatchViewController.swift */,
 				9DD577EC84F3A8C91ABF2206 /* OnlineDanmakuMatchWindowController.swift */,
 			);
-			name = Online;
 			path = Online;
 			sourceTree = "<group>";
 		};
@@ -2057,7 +2048,6 @@
 				7426E639FBC8FE8B8626A93F /* SessionStore.swift */,
 				29E4262B0275EF78A1403CD8 /* FileRefreshTokenStore.swift */,
 			);
-			name = Session;
 			path = Session;
 			sourceTree = "<group>";
 		};
@@ -2071,7 +2061,6 @@
 				07C948441B0EB1C4F1581AAD /* SummaryViewController.swift */,
 				A8BF7462602B3997374B9F8C /* SummaryWindowController.swift */,
 			);
-			name = Summary;
 			path = Summary;
 			sourceTree = "<group>";
 		};
@@ -2115,7 +2104,6 @@
 				3DB8AA50343F616E108EB95C /* DanmakuListLogic.swift */,
 				A61C002FE36C675DB1F9327C /* DanmakuListViewController.swift */,
 			);
-			name = DanmakuList;
 			path = DanmakuList;
 			sourceTree = "<group>";
 		};
@@ -2136,7 +2124,6 @@
 				3DB6320A10C13124E255C442 /* AccountProfileViewController.swift */,
 				F3EEF97056FAE336502AF485 /* AccountProfileWindowController.swift */,
 			);
-			name = Account;
 			path = Account;
 			sourceTree = "<group>";
 		};
@@ -2146,7 +2133,6 @@
 				E4F5D6AEDD5512FAF77A08D8 /* TrendingCollectionViewCell.swift */,
 				DF01B60C98F6AACBAADB4AAA /* TrendingViewController.swift */,
 			);
-			name = Trending;
 			path = Trending;
 			sourceTree = "<group>";
 		};
@@ -2173,7 +2159,6 @@
 				5F15C40A24AB1C6827DE57FB /* ResourceSearch */,
 				C7FF7802F841D89996F34D02 /* Account */,
 			);
-			name = Features;
 			path = Features;
 			sourceTree = "<group>";
 		};
@@ -2187,7 +2172,6 @@
 				98E9A5EF7A322680D77571EF /* GIFExportPreviewViewController.swift */,
 				50764E17289C1BC25CC6CDB2 /* GIFExportFlowController.swift */,
 			);
-			name = GIFExport;
 			path = GIFExport;
 			sourceTree = "<group>";
 		};
@@ -2220,7 +2204,6 @@
 				690437684CFC51AD0450648C /* APIClient.swift */,
 				5362202DB450401585040F4D /* AuthenticatedAPIClient.swift */,
 			);
-			name = Core;
 			path = Core;
 			sourceTree = "<group>";
 		};
@@ -2240,7 +2223,6 @@
 				8943E5F081146FDF6F781467 /* WelcomeShellViewController.swift */,
 				08F90A981683210D435C04C2 /* WelcomeTrendingPageViewController.swift */,
 			);
-			name = WelcomeShell;
 			path = WelcomeShell;
 			sourceTree = "<group>";
 		};
@@ -2257,7 +2239,6 @@
 			children = (
 				973EC51DA7BC1D11C466C5BB /* MacFeatureLauncher.swift */,
 			);
-			name = App;
 			path = App;
 			sourceTree = "<group>";
 		};
@@ -2922,6 +2903,9 @@
 				C41EC2420F22EC818A158D7F /* DownloadPreferences.swift in Sources */,
 				107DF85A323A9FC6176A8FB2 /* RqbitEngineMappingTests.swift in Sources */,
 				3FC2D29055B2239DB9676BC9 /* RqbitSnapshotMapper.swift in Sources */,
+				3B40B868BC8F40920003D187 /* RqbitStartTests.swift in Sources */,
+				BCFAA96DB962E65F71D8AA7F /* BTEngine.swift in Sources */,
+				E79D00F034BCC60C141A7522 /* RqbitDownloadEngine.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
