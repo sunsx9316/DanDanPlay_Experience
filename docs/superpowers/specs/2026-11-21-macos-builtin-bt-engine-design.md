@@ -1,6 +1,6 @@
 # macOS 内置 BT 内核（librqbit 进程内 + 独立 SPM 包）设计
 
-> 状态：已确认（2026-11-21）
+> 状态：已确认（2026-11-21）；2026-11-21 晚调整：外部 Transmission 恢复为默认，内置内核保留为“实验”选项；新增 Transmission RPC 自动配置与手动引导。
 > 范围：仅 macOS 下载中心；iOS / tvOS 代码与行为不变。
 > 背景：上一版下载中心把 BT 交给外部 `transmission-daemon`，用户必须另装一个 App 并手动开启 RPC。实际使用被反馈为“一个 App 依赖另一个 App，很奇怪”。本设计把 BT 内核做成 App 自带的进程内库。
 
@@ -8,7 +8,8 @@
 
 目标：
 
-- 全新安装不装任何第三方 App，磁力 / `.torrent` 开箱可下载。
+- 默认使用外部 Transmission（与旧版行为一致）；内置 librqbit 保留为可选实验项。
+- 尽力自动开启 Transmission RPC；沙盒无法写入时给出明确步骤和可复制命令。
 - 不再要求用户打开另一个 App 的配置，不再出现 `brew install transmission` 引导。
 - BT 内核运行在 App 进程内，不启动子进程、不监听额外 HTTP 端口、不需要 sandbox 授权继承。
 - 外部 Transmission（含远程 daemon）保留为高级选项，现有能力不退化。

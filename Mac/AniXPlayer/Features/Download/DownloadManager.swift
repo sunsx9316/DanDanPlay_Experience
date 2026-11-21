@@ -50,6 +50,9 @@ final class DownloadManager {
     private(set) var btState: BTAvailabilityState = .unknown
     private(set) var lastErrorMessage: String?
     private(set) var lastNoticeMessage: String?
+    private(set) var transmissionSetupHint: String?
+    private var autoSetupAttempted = false
+    private var isAutoConfiguringTransmission = false
 
     let preferences: DownloadPreferences
 
@@ -699,11 +702,49 @@ final class DownloadManager {
                     if let rpcError = error as? TransmissionRPCError,
                        case .unauthorized = rpcError {
                         self.btState = .error(message)
+                    } else if self.preferences.btEngineMode == .external,
+                              !self.autoSetupAttempted,
+                              !self.isAutoConfiguringTransmission,
+                              TransmissionSetup.isInstalled {
+                        self.autoSetupAttempted = true
+                        self.isAutoConfiguringTransmission = true
+                        self.btState = .checking
+                        self.notifyChange()
+                        self.attemptTransmissionAutoSetup(completion: completion)
+                        return
                     } else {
                         self.btState = .unavailable(message)
                     }
                     self.notifyChange()
                     completion?(.failure(error))
+                }
+            }
+        }
+    }
+
+    private func attemptTransmissionAutoSetup(
+        completion: ((Result<String, Error>) -> Void)?
+    ) {
+        Task { [weak self] in
+            guard let self else { return }
+            let result = TransmissionSetup.attemptAutoConfigure()
+            if result.success {
+                // 启动 Transmission 后给它一点时间监听 RPC，再重试一次。
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+            }
+            self.onMain {
+                self.isAutoConfiguringTransmission = false
+                if result.success {
+                    self.checkBTAvailability(completion: completion)
+                } else {
+                    self.transmissionSetupHint = result.manualSteps
+                    self.btState = .unavailable(
+                        result.manualSteps ?? TransmissionSetup.manualSteps
+                    )
+                    self.notifyChange()
+                    completion?(.failure(DownloadEngineError.btOnboardingRequired(
+                        result.manualSteps ?? TransmissionSetup.manualSteps
+                    )))
                 }
             }
         }

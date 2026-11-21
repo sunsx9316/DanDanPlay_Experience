@@ -228,7 +228,7 @@ enum BTEngineMode: String, Codable, CaseIterable {
     var displayName: String {
         switch self {
         case .builtin:
-            return NSLocalizedString("内置（推荐）", comment: "")
+            return NSLocalizedString("内置（实验）", comment: "")
         case .external:
             return NSLocalizedString("外部 Transmission", comment: "")
         }
@@ -252,6 +252,7 @@ final class DownloadPreferences {
         static let notificationsEnabled = "download.notificationsEnabled"
         static let btOnboardingDismissed = "download.btOnboardingDismissed"
         static let btEngineMode = "download.btEngineMode"
+        static let btEngineExplicitBuiltin = "download.btEngineMode.explicitBuiltin"
         static let pauseAfterCompletion = "download.pauseAfterCompletion"
         static let downloadSpeedLimitKBps = "download.speedLimit.downloadKBps"
         static let uploadSpeedLimitKBps = "download.speedLimit.uploadKBps"
@@ -331,24 +332,22 @@ final class DownloadPreferences {
     var btEngineMode: BTEngineMode {
         if let raw = defaults.string(forKey: Key.btEngineMode),
            let mode = BTEngineMode(rawValue: raw) {
+            // 0.4.x 曾把默认值写成 builtin；没有用户显式选择过就回到外部 Transmission。
+            if mode == .builtin, !defaults.bool(forKey: Key.btEngineExplicitBuiltin) {
+                return .external
+            }
             return mode
         }
-        return Self.defaultBTEngineMode(defaults: defaults)
+        return .external
     }
 
     func setBTEngineMode(_ mode: BTEngineMode) {
         defaults.set(mode.rawValue, forKey: Key.btEngineMode)
+        defaults.set(mode == .builtin, forKey: Key.btEngineExplicitBuiltin)
     }
 
-    /// 没有显式选择时：老用户（配置过 RPC 或走过 BT 引导）留在外部模式，新安装用内置。
     static func defaultBTEngineMode(defaults: UserDefaults) -> BTEngineMode {
-        let legacyKeys = [
-            "download.rpcHost",
-            "download.rpcPort",
-            "download.rpcUsername",
-            "download.btOnboardingDismissed"
-        ]
-        return legacyKeys.contains { defaults.object(forKey: $0) != nil } ? .external : .builtin
+        .external
     }
 
     var pauseAfterCompletion: Bool {

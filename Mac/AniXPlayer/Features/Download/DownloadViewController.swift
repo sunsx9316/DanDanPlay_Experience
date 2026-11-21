@@ -670,7 +670,10 @@ final class DownloadViewController: ViewController {
             self.updateBTBanner()
         }
         btBanner.onWebsite = {
-            if let url = URL(string: "https://transmissionbt.com/") {
+            if self.manager.preferences.btEngineMode == .external,
+               TransmissionSetup.isInstalled {
+                TransmissionSetup.openApp()
+            } else if let url = URL(string: "https://transmissionbt.com/") {
                 NSWorkspace.shared.open(url)
             }
         }
@@ -977,18 +980,44 @@ final class DownloadViewController: ViewController {
                 )
                 visible = true
             case .unavailable(let message):
+                let isExternal = manager.preferences.btEngineMode == .external
+                let installed = isExternal && TransmissionSetup.isInstalled
+                if isExternal {
+                    btBanner.copyCommand = installed
+                        ? TransmissionSetup.manualCommand
+                        : "brew install --cask transmission"
+                    btBanner.copyButtonTitle = installed
+                        ? NSLocalizedString("复制配置命令", comment: "")
+                        : NSLocalizedString("复制安装命令", comment: "")
+                    btBanner.websiteButtonTitle = installed
+                        ? NSLocalizedString("打开 Transmission", comment: "")
+                        : NSLocalizedString("Transmission 下载页", comment: "")
+                }
+                let title: String
+                let detail: String
+                if installed {
+                    title = NSLocalizedString("Transmission RPC 未开启", comment: "")
+                    detail = manager.transmissionSetupHint
+                        ?? NSLocalizedString(
+                            "已检测到 Transmission，但 RPC 不可用。打开 Transmission → 设置 → 远程，勾选“允许远程访问”，端口 9091；或点“复制配置命令”后在终端执行。",
+                            comment: ""
+                        )
+                } else if isExternal {
+                    title = NSLocalizedString("未检测到 Transmission", comment: "")
+                    detail = NSLocalizedString(
+                        "安装 Transmission 后点“重试检测”，App 会尝试自动开启 RPC；也可以在设置里切换到内置内核。",
+                        comment: ""
+                    )
+                } else {
+                    title = NSLocalizedString("BT 内核暂不可用", comment: "")
+                    detail = message
+                }
                 btBanner.configure(
-                    title: NSLocalizedString("BT 内核暂不可用", comment: ""),
-                    detail: manager.preferences.btEngineMode == .builtin
-                        ? message
-                        : String(
-                            format: NSLocalizedString("%@ 安装：%@，启动 transmission-daemon 后重试。", comment: ""),
-                            message,
-                            "brew install transmission"
-                        ),
+                    title: title,
+                    detail: detail,
                     isChecking: false,
                     showRetry: true,
-                    showInstallHelp: true,
+                    showInstallHelp: isExternal,
                     showSettings: true
                 )
                 visible = true
@@ -1898,6 +1927,9 @@ private final class DownloadBTBannerView: NSView {
     var onSettings: (() -> Void)?
     var onDismiss: (() -> Void)?
     var onWebsite: (() -> Void)?
+    var copyCommand = "brew install transmission"
+    var copyButtonTitle = NSLocalizedString("复制安装命令", comment: "")
+    var websiteButtonTitle = NSLocalizedString("Transmission 官网", comment: "")
 
     private let iconView = ImageView()
     private let spinner = NSProgressIndicator()
@@ -1958,13 +1990,13 @@ private final class DownloadBTBannerView: NSView {
         )
         configureButton(
             copyButton,
-            title: NSLocalizedString("复制安装命令", comment: ""),
+            title: copyButtonTitle,
             action: #selector(copyTapped),
             identifier: AccessibilityID.Download.btCopyCommand
         )
         configureButton(
             websiteButton,
-            title: NSLocalizedString("Transmission 官网", comment: ""),
+            title: websiteButtonTitle,
             action: #selector(websiteTapped),
             identifier: AccessibilityID.Download.btWebsite
         )
@@ -2078,7 +2110,7 @@ private final class DownloadBTBannerView: NSView {
     }
 
     @objc private func copyTapped() {
-        let command = "brew install transmission"
+        let command = copyCommand
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(command, forType: .string)
         detailLabel.stringValue = String(

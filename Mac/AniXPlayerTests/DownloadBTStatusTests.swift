@@ -51,9 +51,9 @@ final class DownloadBTStatusTests: XCTestCase {
         XCTAssertFalse(DownloadTaskStatus.completed.canTransition(to: .seeding))
     }
 
-    func testFreshInstallDefaultsToBuiltin() {
+    func testFreshInstallDefaultsToExternal() {
         let prefs = DownloadPreferences(defaults: defaults, credentialStore: MemoryCredentialStore())
-        XCTAssertEqual(prefs.btEngineMode, .builtin)
+        XCTAssertEqual(prefs.btEngineMode, .external)
         XCTAssertTrue(prefs.pauseAfterCompletion)
     }
 
@@ -70,5 +70,9 @@ final class DownloadBTStatusTests: XCTestCase {
         prefs.setPauseAfterCompletion(false)
         XCTAssertEqual(prefs.btEngineMode, .builtin)
         XCTAssertFalse(prefs.pauseAfterCompletion)
+        // 旧版本留下的 builtin（非显式选择）应回到 external。
+        defaults.set("builtin", forKey: "download.btEngineMode")
+        defaults.set(false, forKey: "download.btEngineMode.explicitBuiltin")
+        XCTAssertEqual(prefs.btEngineMode, .external)
     }
 }
