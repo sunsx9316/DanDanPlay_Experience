@@ -13,7 +13,8 @@ enum RqbitSnapshotMapper {
     static func mapState(_ snapshot: BTSnapshot) -> DownloadTaskStatus {
         switch snapshot.state {
         case .initializing:
-            return .queued
+            // 元数据解析/校验也是“正在下载”的组成部分；避免在下载中与等待中之间闪烁。
+            return .downloading
         case .downloading:
             return .downloading
         case .seeding:

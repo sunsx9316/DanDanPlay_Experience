@@ -43,7 +43,7 @@ final class RqbitEngineMappingTests: XCTestCase {
     }
 
     func testStateMapping() {
-        XCTAssertEqual(RqbitSnapshotMapper.mapState(makeSnapshot(state: .initializing)), .queued)
+        XCTAssertEqual(RqbitSnapshotMapper.mapState(makeSnapshot(state: .initializing)), .downloading)
         XCTAssertEqual(RqbitSnapshotMapper.mapState(makeSnapshot(state: .downloading)), .downloading)
         XCTAssertEqual(RqbitSnapshotMapper.mapState(makeSnapshot(state: .seeding)), .seeding)
         XCTAssertEqual(RqbitSnapshotMapper.mapState(makeSnapshot(state: .paused)), .paused)

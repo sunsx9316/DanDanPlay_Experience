@@ -868,7 +868,8 @@ final class DownloadManager {
         if let normalized = DownloadSourceParser.normalizedInfoHash(queued.engineTaskID) {
             queued.engineTaskID = normalized
         }
-        queued.status = .queued
+        // 磁力在这一步会等待元数据；先显示“下载中”，避免看起来卡在“等待中”。
+        queued.status = .downloading
         queued.errorMessage = nil
         queued.updatedAt = Date()
         updateTask(queued, persist: true)
