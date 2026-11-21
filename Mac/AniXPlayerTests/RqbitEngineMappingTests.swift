@@ -25,6 +25,9 @@ final class RqbitEngineMappingTests: XCTestCase {
             downloadBps: 2048,
             uploadBps: 128,
             etaSeconds: 12,
+            peersLive: 3,
+            peersSeen: 10,
+            peersConnecting: 1,
             error: nil,
             files: [
                 BTFile(index: 0, path: "a.mkv", length: 1024, downloaded: 512, included: true)

@@ -359,6 +359,7 @@ final class DownloadSettingsSheetViewController: ViewController {
     )
     private let pauseAfterCompletionCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
     private let engineHintLabel = NSTextField(labelWithString: "")
+    private let openLogButton = NSButton(title: "", target: nil, action: nil)
     private let hostField = NSTextField()
     private let portField = NSTextField()
     private let usernameField = NSTextField()
@@ -433,6 +434,13 @@ final class DownloadSettingsSheetViewController: ViewController {
         engineHintLabel.textColor = .secondaryLabelColor
         engineHintLabel.lineBreakMode = .byWordWrapping
         engineHintLabel.maximumNumberOfLines = 2
+        openLogButton.title = NSLocalizedString("打开内核日志", comment: "")
+        openLogButton.bezelStyle = .inline
+        openLogButton.isBordered = false
+        openLogButton.controlSize = .small
+        openLogButton.target = self
+        openLogButton.action = #selector(openLogTapped)
+        openLogButton.setAccessibilityIdentifier(AccessibilityID.Download.settingsOpenBTLog)
 
         let engineModeTitle = Self.makeLabel(
             NSLocalizedString("BT 内核", comment: ""),
@@ -583,7 +591,7 @@ final class DownloadSettingsSheetViewController: ViewController {
 
         let views: [NSView] = [
             title, enableBTCheckbox, engineModeTitle, engineModeControl,
-            pauseAfterCompletionCheckbox, engineHintLabel, rpcTitle,
+            pauseAfterCompletionCheckbox, engineHintLabel, openLogButton, rpcTitle,
             hostLabel, hostField, portLabel, portField,
             userLabel, usernameField, passwordLabel, passwordField,
             clearPasswordButton, httpsCheckbox, sequentialCheckbox,
@@ -622,8 +630,12 @@ final class DownloadSettingsSheetViewController: ViewController {
         pauseAfterCompletionCheckbox.setContentCompressionResistancePriority(.required, for: .horizontal)
         engineHintLabel.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
-            make.trailing.equalToSuperview().offset(-24)
+            make.trailing.equalTo(openLogButton.snp.leading).offset(-8)
             make.top.equalTo(engineModeControl.snp.bottom).offset(4)
+        }
+        openLogButton.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().offset(-24)
+            make.centerY.equalTo(engineHintLabel)
         }
         rpcTitle.snp.makeConstraints { make in
             make.leading.equalToSuperview().offset(24)
@@ -797,9 +809,28 @@ final class DownloadSettingsSheetViewController: ViewController {
             view.isHidden = hidden
         }
         pauseAfterCompletionCheckbox.isHidden = !isBuiltinMode
+        openLogButton.isHidden = !isBuiltinMode
         engineHintLabel.stringValue = hidden
             ? NSLocalizedString("使用 App 自带的 BT 内核，无需安装或运行 Transmission。", comment: "")
             : NSLocalizedString("内置内核也可用；切换后无需再运行 Transmission。", comment: "")
+    }
+
+    @objc private func openLogTapped() {
+        let url = RqbitDownloadEngine.logFileURL
+        let directory = RqbitDownloadEngine.logDirectoryURL
+        if FileManager.default.fileExists(atPath: url.path) {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        } else if FileManager.default.fileExists(atPath: directory.path) {
+            NSWorkspace.shared.open(directory)
+        } else {
+            let alert = NSAlert()
+            alert.messageText = NSLocalizedString("还没有内核日志", comment: "")
+            alert.informativeText = String(
+                format: NSLocalizedString("日志会写入：%@。添加一次任务后再试。", comment: ""),
+                url.path
+            )
+            alert.runModal()
+        }
     }
 
     @objc private func engineModeChanged() {

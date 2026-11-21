@@ -642,6 +642,7 @@ enum AccessibilityID {
         static let settingsEnableBT = "download.settings.enableBT"
         static let settingsEngineMode = "download.settings.engineMode"
         static let settingsPauseAfterCompletion = "download.settings.pauseAfterCompletion"
+        static let settingsOpenBTLog = "download.settings.openBTLog"
         static let settingsHost = "download.settings.host"
         static let settingsPort = "download.settings.port"
         static let settingsUsername = "download.settings.username"
