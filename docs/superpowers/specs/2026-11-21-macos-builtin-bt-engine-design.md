@@ -128,7 +128,8 @@ public struct BTHandle { hash: String, alreadyManaged: Bool, name: String? }
   2. `lipo` 合并 `libanixbt.a`；
   3. 用 cdylib 跑 `uniffi-bindgen generate --language swift`，产出 Swift、头文件、modulemap；
   4. 生成 `AnixBTFFI.xcframework`（单个 universal slice）。
-- XCFramework 随包提交，`Package.swift` 用 `.binaryTarget(path:)`：AniX 侧无需网络、无需校验和、无需 Rust。
+- XCFramework 以**动态 Framework**（`anixbtFFI.framework`）形式随包提交，`Package.swift` 用 `.binaryTarget(path:)`：AniX 侧无需网络、无需校验和、无需 Rust。
+  - 必须用动态库而不是静态库：App 内的 VLCKit 也导出了 `clock_gettime` 兼容实现，静态链接时 Rust/tokio 会被绑定到它并崩溃；动态库按自己的 two-level namespace 绑定 libSystem。
 - 升级 librqbit：改 `Cargo.toml`、重跑脚本、提交新产物；版本记录在包 tag 与 `CHANGELOG`。
 - 许可：librqbit Apache-2.0（附 NOTICE 与许可证）；借鉴 neotorrent 的 MIT 代码保留版权声明。
 
