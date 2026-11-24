@@ -581,6 +581,7 @@ enum AccessibilityID {
         static let btInstall = "download.btInstall"
         static let btRetry = "download.btRetry"
         static let btCopyCommand = "download.btCopyCommand"
+        static let btSetupHelp = "download.btSetupHelp"
         static let btWebsite = "download.btWebsite"
         static let btSettings = "download.btSettings"
         static let btDismiss = "download.btDismiss"
