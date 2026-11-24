@@ -55,21 +55,19 @@ enum TransmissionSetup {
             )
         }
 
-        let wrote = writePreferences()
         if isRunning {
-            // 沙盒下无法可靠地替用户重启另一个 App；配置已写入，重启后生效。
+            // 运行中的 Transmission 会在退出时用自己的内存配置覆盖我们写入的值，
+            // 因此不装作“已写入/需重启”，直接引导用户在它里面开启。
             return Result(
                 success: false,
-                manualSteps: wrote
-                    ? NSLocalizedString(
-                        "已写入 RPC 配置，但 Transmission 正在运行，需要重启后生效：\n\n\(manualSteps)",
-                        comment: ""
-                    )
-                    : manualSteps
+                manualSteps: NSLocalizedString(
+                    "Transmission 正在运行。请在它里面打开 设置/偏好设置 → 远程，勾选“允许远程访问”，端口保持 9091，然后回到下载中心点“重试检测”。",
+                    comment: ""
+                )
             )
         }
 
-        if wrote {
+        if writePreferences() {
             let launched = launchApp()
             return Result(success: launched, manualSteps: launched ? nil : manualSteps, didLaunchApp: launched)
         }

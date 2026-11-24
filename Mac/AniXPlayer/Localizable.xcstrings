@@ -566,7 +566,7 @@
         }
       }
     },
-    "1. 打开 Transmission → 设置/偏好设置 → 远程\n2. 勾选“允许远程访问”，端口填 9091\n3. 如果勾选了“需要验证”，把用户名/密码填到下载设置的 RPC 栏\n4. 回到下载中心点“重试检测”\n\n也可以在终端执行：\ndefaults write org.m0k.transmission RPC -bool true\ndefaults write org.m0k.transmission RPCPort -int 9091\nosascript -e 'quit app \"Transmission\"'; open -a Transmission" : {
+    "1. 打开 Transmission（可点下方“打开 Transmission”）\n2. 进入 设置/偏好设置 → 远程\n3. 勾选“允许远程访问”，端口保持 9091\n4. 如果同时勾选了“需要验证”，把用户名/密码填到下载设置的 RPC 栏\n5. 回到下载中心点“重试检测”" : {
 
     },
     "1/2屏" : {
@@ -1148,13 +1148,10 @@
     "Transmission RPC 未开启" : {
 
     },
-    "Transmission 下载页" : {
-
-    },
     "Transmission 全局限速" : {
 
     },
-    "Transmission 官网" : {
+    "Transmission 正在运行。请在它里面打开 设置/偏好设置 → 远程，勾选“允许远程访问”，端口保持 9091，然后回到下载中心点“重试检测”。" : {
 
     },
     "WebDav" : {
@@ -4803,9 +4800,6 @@
     "复制地址" : {
 
     },
-    "复制安装命令" : {
-
-    },
     "复制弹幕" : {
       "localizations" : {
         "en" : {
@@ -4839,9 +4833,6 @@
       }
     },
     "复制结果" : {
-
-    },
-    "复制配置命令" : {
 
     },
     "外观、播放与网络" : {
@@ -5993,9 +5984,6 @@
     "已复制到剪贴板" : {
 
     },
-    "已复制安装命令：%@" : {
-
-    },
     "已复制弹幕" : {
       "localizations" : {
         "en" : {
@@ -6193,7 +6181,7 @@
     "已标记清除密码；点击保存后生效。" : {
 
     },
-    "已检测到 Transmission，但 RPC 不可用。点“配置说明…”可复制命令或打开 Transmission；也可以手动进入 设置 → 远程，勾选“允许远程访问”，端口 9091。" : {
+    "已检测到 Transmission，但 RPC 不可用。点“配置说明…”查看开启步骤或打开 Transmission。" : {
 
     },
     "已添加 %d 个下载" : {
@@ -10338,10 +10326,7 @@
     "未检测到 Transmission" : {
 
     },
-    "未检测到 Transmission。可以安装后重试：\nbrew install --cask transmission\n或从 https://transmissionbt.com 下载。也可以先在设置里切换到内置内核。" : {
-
-    },
-    "未检测到 Transmission。安装后回到下载中心点“重试检测”，App 会尝试自动开启 RPC。" : {
+    "未检测到 Transmission。点“打开下载页”安装，装好后回到下载中心点“重试检测”，App 会尝试自动开启 RPC。" : {
 
     },
     "未登录" : {
