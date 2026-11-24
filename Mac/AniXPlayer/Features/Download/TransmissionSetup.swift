@@ -33,26 +33,14 @@ enum TransmissionSetup {
     static var manualSteps: String {
         NSLocalizedString(
             """
-            1. 打开 Transmission → 设置/偏好设置 → 远程
-            2. 勾选“允许远程访问”，端口填 9091
-            3. 如果勾选了“需要验证”，把用户名/密码填到下载设置的 RPC 栏
-            4. 回到下载中心点“重试检测”
-
-            也可以在终端执行：
-            defaults write org.m0k.transmission RPC -bool true
-            defaults write org.m0k.transmission RPCPort -int 9091
-            osascript -e 'quit app "Transmission"'; open -a Transmission
+            1. 打开 Transmission（可点下方“打开 Transmission”）
+            2. 进入 设置/偏好设置 → 远程
+            3. 勾选“允许远程访问”，端口保持 9091
+            4. 如果同时勾选了“需要验证”，把用户名/密码填到下载设置的 RPC 栏
+            5. 回到下载中心点“重试检测”
             """,
             comment: ""
         )
-    }
-
-    static var manualCommand: String {
-        """
-        defaults write org.m0k.transmission RPC -bool true
-        defaults write org.m0k.transmission RPCPort -int 9091
-        osascript -e 'quit app "Transmission"'; open -a Transmission
-        """
     }
 
     /// 尝试写偏好并启动 App，然后由调用方轮询 RPC 确认。
@@ -61,7 +49,7 @@ enum TransmissionSetup {
             return Result(
                 success: false,
                 manualSteps: NSLocalizedString(
-                    "未检测到 Transmission。可以安装后重试：\nbrew install --cask transmission\n或从 https://transmissionbt.com 下载。也可以先在设置里切换到内置内核。",
+                    "未检测到 Transmission。点“打开下载页”安装，装好后回到下载中心点“重试检测”，App 会尝试自动开启 RPC。",
                     comment: ""
                 )
             )

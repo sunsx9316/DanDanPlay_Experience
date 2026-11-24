@@ -672,13 +672,6 @@ final class DownloadViewController: ViewController {
             self.manager.preferences.setBTOnboardingDismissed(true)
             self.updateBTBanner()
         }
-        btBanner.onWebsite = {
-            if TransmissionSetup.isInstalled {
-                TransmissionSetup.openApp()
-            } else if let url = URL(string: "https://transmissionbt.com/") {
-                NSWorkspace.shared.open(url)
-            }
-        }
     }
 
     // MARK: Data
@@ -981,15 +974,6 @@ final class DownloadViewController: ViewController {
                 visible = true
             case .unavailable:
                 let installed = TransmissionSetup.isInstalled
-                btBanner.copyCommand = installed
-                    ? TransmissionSetup.manualCommand
-                    : "brew install --cask transmission"
-                btBanner.copyButtonTitle = installed
-                    ? NSLocalizedString("复制配置命令", comment: "")
-                    : NSLocalizedString("复制安装命令", comment: "")
-                btBanner.websiteButtonTitle = installed
-                    ? NSLocalizedString("打开 Transmission", comment: "")
-                    : NSLocalizedString("Transmission 下载页", comment: "")
                 let title = installed
                     ? NSLocalizedString("Transmission RPC 未开启", comment: "")
                     : NSLocalizedString("未检测到 Transmission", comment: "")
@@ -997,7 +981,7 @@ final class DownloadViewController: ViewController {
                 if installed {
                     detail = manager.transmissionSetupHint
                         ?? NSLocalizedString(
-                            "已检测到 Transmission，但 RPC 不可用。点“配置说明…”可复制命令或打开 Transmission；也可以手动进入 设置 → 远程，勾选“允许远程访问”，端口 9091。",
+                            "已检测到 Transmission，但 RPC 不可用。点“配置说明…”查看开启步骤或打开 Transmission。",
                             comment: ""
                         )
                 } else {
@@ -1355,25 +1339,15 @@ final class DownloadViewController: ViewController {
         alert.informativeText = installed
             ? TransmissionSetup.manualSteps
             : NSLocalizedString(
-                "未检测到 Transmission。安装后回到下载中心点“重试检测”，App 会尝试自动开启 RPC。",
+                "未检测到 Transmission。点“打开下载页”安装，装好后回到下载中心点“重试检测”，App 会尝试自动开启 RPC。",
                 comment: ""
             )
-        alert.addButton(withTitle: installed
-            ? NSLocalizedString("复制配置命令", comment: "")
-            : NSLocalizedString("复制安装命令", comment: ""))
         alert.addButton(withTitle: installed
             ? NSLocalizedString("打开 Transmission", comment: "")
             : NSLocalizedString("打开下载页", comment: ""))
         alert.addButton(withTitle: NSLocalizedString("关闭", comment: ""))
 
-        let response = alert.runModal()
-        if response == .alertFirstButtonReturn {
-            let command = installed
-                ? TransmissionSetup.manualCommand
-                : "brew install --cask transmission"
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(command, forType: .string)
-        } else if response == .alertSecondButtonReturn {
+        if alert.runModal() == .alertFirstButtonReturn {
             if installed {
                 TransmissionSetup.openApp()
             } else if let url = URL(string: "https://transmissionbt.com/") {
@@ -1954,11 +1928,7 @@ private final class DownloadBTBannerView: NSView {
     var onRetry: (() -> Void)?
     var onSettings: (() -> Void)?
     var onDismiss: (() -> Void)?
-    var onWebsite: (() -> Void)?
     var onSetupHelp: (() -> Void)?
-    var copyCommand = "brew install transmission"
-    var copyButtonTitle = NSLocalizedString("复制安装命令", comment: "")
-    var websiteButtonTitle = NSLocalizedString("Transmission 官网", comment: "")
 
     private let iconView = ImageView()
     private let spinner = NSProgressIndicator()
@@ -1974,8 +1944,6 @@ private final class DownloadBTBannerView: NSView {
     )
     private let retryButton = NSButton(title: "", target: nil, action: nil)
     private let helpButton = NSButton(title: "", target: nil, action: nil)
-    private let copyButton = NSButton(title: "", target: nil, action: nil)
-    private let websiteButton = NSButton(title: "", target: nil, action: nil)
     private let settingsButton = NSButton(title: "", target: nil, action: nil)
     private let dismissButton = NSButton(title: "", target: nil, action: nil)
     private let buttonStack = NSStackView()
@@ -2025,18 +1993,6 @@ private final class DownloadBTBannerView: NSView {
             identifier: AccessibilityID.Download.btSetupHelp
         )
         configureButton(
-            copyButton,
-            title: copyButtonTitle,
-            action: #selector(copyTapped),
-            identifier: AccessibilityID.Download.btCopyCommand
-        )
-        configureButton(
-            websiteButton,
-            title: websiteButtonTitle,
-            action: #selector(websiteTapped),
-            identifier: AccessibilityID.Download.btWebsite
-        )
-        configureButton(
             settingsButton,
             title: NSLocalizedString("RPC 设置…", comment: ""),
             action: #selector(settingsTapped),
@@ -2055,7 +2011,7 @@ private final class DownloadBTBannerView: NSView {
         buttonStack.orientation = .horizontal
         buttonStack.alignment = .centerY
         buttonStack.spacing = 6
-        [retryButton, helpButton, copyButton, websiteButton, settingsButton].forEach(buttonStack.addArrangedSubview)
+        [retryButton, helpButton, settingsButton].forEach(buttonStack.addArrangedSubview)
 
         addSubview(iconView)
         addSubview(spinner)
@@ -2129,9 +2085,6 @@ private final class DownloadBTBannerView: NSView {
         detailLabel.toolTip = detail
         retryButton.isHidden = !showRetry
         helpButton.isHidden = !showInstallHelp
-        // 复制/官网入口都收进“配置说明…”弹窗，避免横幅按钮被挤掉。
-        copyButton.isHidden = true
-        websiteButton.isHidden = true
         settingsButton.isHidden = !showSettings
         dismissButton.isHidden = false
 
@@ -2149,20 +2102,6 @@ private final class DownloadBTBannerView: NSView {
 
     @objc private func retryTapped() {
         onRetry?()
-    }
-
-    @objc private func copyTapped() {
-        let command = copyCommand
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(command, forType: .string)
-        detailLabel.stringValue = String(
-            format: NSLocalizedString("已复制安装命令：%@", comment: ""),
-            command
-        )
-    }
-
-    @objc private func websiteTapped() {
-        onWebsite?()
     }
 
     @objc private func settingsTapped() {
