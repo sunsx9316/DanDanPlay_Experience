@@ -228,7 +228,6 @@
 		89C325AC2C6FB768002E2487 /* TitleMoreTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C325AA2C6FB767002E2487 /* TitleMoreTableViewCell.swift */; };
 		89C325AF2C6FC01C002E2487 /* TitleTableViewHeaderFooterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C325AE2C6FC01C002E2487 /* TitleTableViewHeaderFooterView.swift */; };
 		89C325B32C6FC70A002E2487 /* FilterDanmakuViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C325B22C6FC70A002E2487 /* FilterDanmakuViewController.swift */; };
-		89C325B82C6FD91F002E2487 /* DanmakuOperationViewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C325B52C6FD91F002E2487 /* DanmakuOperationViewViewController.swift */; };
 		89C79B942A881B200040FEDA /* DanmakuLoadUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C79B932A881B200040FEDA /* DanmakuLoadUtil.swift */; };
 		89D100012D00000100000001 /* DanmakuListCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89D100032D00000100000003 /* DanmakuListCell.swift */; };
 		89D100022D00000100000002 /* DanmakuListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89D100042D00000100000004 /* DanmakuListViewController.swift */; };
@@ -262,9 +261,11 @@
 		B1B5DB3C092454EBF2CA961B /* UITableView+Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF12E752B121D7B0C457AD6 /* UITableView+Helper.swift */; };
 		BD2AD22A094E8056D1CFF858 /* UserInfoCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E521A7201C2263207E9F2ED0 /* UserInfoCell.swift */; };
 		CF200C23E96FB18B415184EE /* PlayerControlPanelLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BDC1105BE439A5F99686B98 /* PlayerControlPanelLayout.swift */; };
+		D64764B1BBFDD6067E16B3A2 /* DanmakuOperationMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F704B595B7CEA62C9E9B2E /* DanmakuOperationMenuView.swift */; };
 		DE149C417440A30559A0EB3A /* UICollectionView+Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 024C86F02C09EEB708EE8FE6 /* UICollectionView+Helper.swift */; };
 		E6BFF6B7DE8D26992BB0F7CC /* UIViewController+Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 862D3959ADFE373E8CB21676 /* UIViewController+Helper.swift */; };
 		E70547383D4CFD0869B641A3 /* PlayerLayoutMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = D98FD157AE27E29E23E9A0EB /* PlayerLayoutMetrics.swift */; };
+		E73F3484BCA4BE185C70F6A9 /* DanmakuOperationMenuLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE98391420200345EF1FA700 /* DanmakuOperationMenuLayout.swift */; };
 		EB7C97CF34669CC07B196CA4 /* RefreshFooter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E573AA6285416F5FF0A9A3F6 /* RefreshFooter.swift */; };
 		EC6E4F365094155E2B2C3F65 /* UIView+Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B6EA5EB354CD3E477CF94B /* UIView+Helper.swift */; };
 		F71E5A417F730C9245849D2B /* UIImage+Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9559CA362F610A59E6361ACD /* UIImage+Helper.swift */; };
@@ -299,6 +300,7 @@
 		3FA8CB89E4570CEBB18E9F5A /* upload.js */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.javascript; path = upload.js; sourceTree = "<group>"; };
 		434257BA70662EB64A5443E9 /* BangumiCommentTableViewCell.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BangumiCommentTableViewCell.swift; sourceTree = "<group>"; };
 		50A643EC22A981E05F95C7D1 /* PlayerModalNavigationController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlayerModalNavigationController.swift; sourceTree = "<group>"; };
+		55F704B595B7CEA62C9E9B2E /* DanmakuOperationMenuView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DanmakuOperationMenuView.swift; sourceTree = "<group>"; };
 		5BDC1105BE439A5F99686B98 /* PlayerControlPanelLayout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlayerControlPanelLayout.swift; sourceTree = "<group>"; };
 		65B6EA5EB354CD3E477CF94B /* UIView+Helper.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "UIView+Helper.swift"; sourceTree = "<group>"; };
 		6C6DEED536BD30EBDB2470A5 /* UIView+Screen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "UIView+Screen.swift"; sourceTree = "<group>"; };
@@ -496,7 +498,6 @@
 		89C325AA2C6FB767002E2487 /* TitleMoreTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TitleMoreTableViewCell.swift; sourceTree = "<group>"; };
 		89C325AE2C6FC01C002E2487 /* TitleTableViewHeaderFooterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleTableViewHeaderFooterView.swift; sourceTree = "<group>"; };
 		89C325B22C6FC70A002E2487 /* FilterDanmakuViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FilterDanmakuViewController.swift; sourceTree = "<group>"; };
-		89C325B52C6FD91F002E2487 /* DanmakuOperationViewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuOperationViewViewController.swift; sourceTree = "<group>"; };
 		89C79B932A881B200040FEDA /* DanmakuLoadUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuLoadUtil.swift; sourceTree = "<group>"; };
 		89D100032D00000100000003 /* DanmakuListCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuListCell.swift; sourceTree = "<group>"; };
 		89D100042D00000100000004 /* DanmakuListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuListViewController.swift; sourceTree = "<group>"; };
@@ -535,6 +536,7 @@
 		E573AA6285416F5FF0A9A3F6 /* RefreshFooter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RefreshFooter.swift; sourceTree = "<group>"; };
 		EE600170BF1445D9B00A4593 /* FolderProgressCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderProgressCell.swift; sourceTree = "<group>"; };
 		EF8798C7EE51FED380C246DE /* ANXHUDRoundProgressView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ANXHUDRoundProgressView.swift; sourceTree = "<group>"; };
+		FE98391420200345EF1FA700 /* DanmakuOperationMenuLayout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DanmakuOperationMenuLayout.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -752,12 +754,13 @@
 				897CF527262F308300CC297A /* Setting */,
 				890DF76D26160B3E002D8AE5 /* PlayerNavigationController.swift */,
 				890DF76126160B3E002D8AE5 /* PlayerViewController.swift */,
-				89C325B52C6FD91F002E2487 /* DanmakuOperationViewViewController.swift */,
 				89C79B932A881B200040FEDA /* DanmakuLoadUtil.swift */,
 				890DF76526160B3E002D8AE5 /* PlayerControlAnimater.swift */,
 				890DF76626160B3E002D8AE5 /* View */,
 				50A643EC22A981E05F95C7D1 /* PlayerModalNavigationController.swift */,
 				5BDC1105BE439A5F99686B98 /* PlayerControlPanelLayout.swift */,
+				FE98391420200345EF1FA700 /* DanmakuOperationMenuLayout.swift */,
+				55F704B595B7CEA62C9E9B2E /* DanmakuOperationMenuView.swift */,
 			);
 			path = Player;
 			sourceTree = "<group>";
@@ -1663,7 +1666,6 @@
 				895A7FF72FCB309000A997B8 /* PiPManager.swift in Sources */,
 				895A7FF82FCB309000A997B8 /* PiPPlayerConfig.swift in Sources */,
 				890886D92A011971005EDBD6 /* PCQRScannerViewController.swift in Sources */,
-				89C325B82C6FD91F002E2487 /* DanmakuOperationViewViewController.swift in Sources */,
 				8949F8912662AA2100274520 /* WebDavLoginHistoryViewController.swift in Sources */,
 				895A7FC62FC8A46A00A997B8 /* SeparatorTableViewCell.swift in Sources */,
 				899E385D280B2F7A00285191 /* ProgressSlider.swift in Sources */,
@@ -1854,6 +1856,8 @@
 				65060B43CAA969E7EF9E5F06 /* PlayerReservedRegionLayout.swift in Sources */,
 				8A650C0ECD2FEC527876B42F /* TagCellLayout.swift in Sources */,
 				CF200C23E96FB18B415184EE /* PlayerControlPanelLayout.swift in Sources */,
+				E73F3484BCA4BE185C70F6A9 /* DanmakuOperationMenuLayout.swift in Sources */,
+				D64764B1BBFDD6067E16B3A2 /* DanmakuOperationMenuView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
