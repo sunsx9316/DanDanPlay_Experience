@@ -228,26 +228,36 @@ case "$API_CODE" in
         ;;
 esac
 
+submit_beta_review() {
+    log "提交 Beta App Review"
+    api POST "/v1/betaAppReviewSubmissions" \
+        "$(jq -n --arg id "$BUILD_ID" '{data:{type:"betaAppReviewSubmissions",relationships:{build:{data:{type:"builds",id:$id}}}}}')"
+    case "$API_CODE" in
+        2*) ;;
+        409) log "审核提交已存在" ;;
+        *)
+            echo "提交审核失败 ($API_CODE)" >&2
+            echo "$API_BODY" >&2
+            exit 1
+            ;;
+    esac
+}
+
 log "检查 Beta App Review"
 api GET "/v1/builds/$BUILD_ID/betaAppReviewSubmission"
 case "$API_CODE" in
     200)
-        REVIEW_STATE="$(jq -r '.data.attributes.betaReviewState // empty' <<<"$API_BODY")"
-        log "已有审核记录: ${REVIEW_STATE:-未知}"
+        REVIEW_ID="$(jq -r '.data.id // empty' <<<"$API_BODY")"
+        if [ -n "$REVIEW_ID" ]; then
+            REVIEW_STATE="$(jq -r '.data.attributes.betaReviewState // empty' <<<"$API_BODY")"
+            log "已有审核记录: ${REVIEW_STATE:-未知}"
+        else
+            # 没有提交过 Beta Review 时，关系接口返回 200 + data:null
+            submit_beta_review
+        fi
         ;;
     404)
-        log "提交 Beta App Review"
-        api POST "/v1/betaAppReviewSubmissions" \
-            "$(jq -n --arg id "$BUILD_ID" '{data:{type:"betaAppReviewSubmissions",relationships:{build:{data:{type:"builds",id:$id}}}}}')"
-        case "$API_CODE" in
-            2*) ;;
-            409) log "审核提交已存在" ;;
-            *)
-                echo "提交审核失败 ($API_CODE)" >&2
-                echo "$API_BODY" >&2
-                exit 1
-                ;;
-        esac
+        submit_beta_review
         ;;
     *)
         echo "查询审核状态失败 ($API_CODE)" >&2
