@@ -186,7 +186,7 @@ while :; do
         echo "构建处理失败: $STATE" >&2
         exit 1
     else
-        log "构建状态: $STATE，${POLL_INTERVAL}s 后重试"
+        log "构建状态: ${STATE}，${POLL_INTERVAL}s 后重试"
     fi
 
     sleep "$POLL_INTERVAL"

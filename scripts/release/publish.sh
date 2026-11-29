@@ -190,7 +190,7 @@ elif [ "$PLATFORM" = "ios" ] || [ "$PLATFORM" = "tvos" ]; then
         else
             TF_KEY_PATH="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8}"
             if [ ! -f "$TF_KEY_PATH" ]; then
-                echo "警告: 找不到 API Key: $TF_KEY_PATH，跳过 TestFlight 自动分发" >&2
+                echo "警告: 找不到 API Key: ${TF_KEY_PATH}，跳过 TestFlight 自动分发" >&2
             else
                 TF_LOG="/tmp/testflight_${PLATFORM}_${BUILD}.log"
                 TF_GROUP="${TESTFLIGHT_GROUP:-Public}"
@@ -205,7 +205,7 @@ elif [ "$PLATFORM" = "ios" ] || [ "$PLATFORM" = "tvos" ]; then
                     >"$TF_LOG" 2>&1 &
                 TF_PID=$!
                 disown "$TF_PID" 2>/dev/null || true
-                echo "TestFlight 自动分发已后台启动（pid $TF_PID），审核通过后自动发布到 $TF_GROUP"
+                echo "TestFlight 自动分发已后台启动（pid ${TF_PID}），审核通过后自动发布到 ${TF_GROUP}"
                 echo "分发日志: $TF_LOG"
             fi
         fi
