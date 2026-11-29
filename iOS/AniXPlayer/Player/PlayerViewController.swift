@@ -318,10 +318,10 @@ class PlayerViewController: ViewController {
         return .landscapeLeft
     }
 
-    @available(iOS 26.0, *)
-    override var prefersInterfaceOrientationLocked: Bool {
-        return true
-    }
+//    @available(iOS 26.0, *)
+//    override var prefersInterfaceOrientationLocked: Bool {
+//        return true
+//    }
     
     override var prefersHomeIndicatorAutoHidden: Bool {
         if !isViewLoaded {
@@ -515,12 +515,11 @@ class PlayerViewController: ViewController {
         self.view.layoutIfNeeded()
 
         let safeBounds = self.view.bounds.inset(by: self.view.safeAreaInsets)
-        let menuFrame = DanmakuOperationMenuLayout.frame(
+        let menuLayout = DanmakuOperationMenuLayout.layout(
             danmakuFrame: danmakuFrame,
-            menuSize: DanmakuOperationMenuLayout.menuSize,
             in: safeBounds
         )
-        overlay.setMenuFrame(menuFrame)
+        overlay.updateLayout(menuLayout)
         self.danmakuOperationOverlay = overlay
     }
 
