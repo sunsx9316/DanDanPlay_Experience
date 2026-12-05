@@ -94,7 +94,12 @@ if [ "$PLATFORM" = "mac" ]; then
     # 1. 创建/使用 DMG
     DMG_NAME="AniXPlayer-${SHORT_VERSION}-build${BUILD}.dmg"
     if [[ "$APP_PATH" == *.dmg ]]; then
-        DMG_PATH="$APP_PATH"
+        # 已有 DMG 也要按版本命名后上传，保证 Release 附件名与 check_version.json 的 URL 一致。
+        DMG_DIR="$(dirname "$APP_PATH")"
+        DMG_PATH="$DMG_DIR/$DMG_NAME"
+        if [ "$APP_PATH" != "$DMG_PATH" ]; then
+            cp -f "$APP_PATH" "$DMG_PATH"
+        fi
         echo "使用已有 DMG: $DMG_PATH"
     else
         echo "=== 创建 DMG ==="
@@ -122,7 +127,8 @@ if [ "$PLATFORM" = "mac" ]; then
     if [ -n "$GITEE_TOKEN" ]; then
         UPDATE_REPO="${UPDATE_REPO_PATH:-$REPO_ROOT/../dandanplay_mac_update}"
         GITEE_REMOTE=$(cd "$UPDATE_REPO" && git remote get-url origin 2>/dev/null || echo "")
-        GITEE_REPO=$(echo "$GITEE_REMOTE" | sed -E 's|.*[:/]([^/]+/[^/]+)(\.git)?$|\1|')
+        # 先去掉 .git 后缀再取最后两段，否则正则会把 .git 留在仓库名里导致 404。
+        GITEE_REPO=$(echo "$GITEE_REMOTE" | sed -E 's|\.git$||' | sed -E 's|.*[:/]([^/]+/[^/]+)$|\1|')
         GITEE_BRANCH=$(cd "$UPDATE_REPO" && git branch --show-current)
 
         RELEASE_BODY=$(python3 -c "import sys,json; print(json.dumps(sys.stdin.read().strip(), ensure_ascii=False))" < "$CHANGELOG_FILE")

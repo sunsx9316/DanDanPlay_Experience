@@ -50,6 +50,12 @@ protocol FileDelegate: AnyObject {
     func mediaBufferDidChange(file: File, bufferInfo: MediaBufferInfo)
 }
 
+/// 允许文件在本次播放中跳过弹幕自动匹配。
+/// 例如在线观看时用户选择「直接播放（不加载弹幕）」。
+protocol DanmakuAutoMatchSkippable: AnyObject {
+    var skipDanmakuAutoMatch: Bool { get }
+}
+
 protocol File: AnyObject, HistoryManager.lastWatchDateStoreable {
     
     var url: URL { get }
@@ -138,6 +144,22 @@ extension File {
 
     var bufferInfos: [MediaBufferInfo] {
         return []
+    }
+
+    /// 播放该媒体时需要附加的 HTTP 请求头（在线源/防盗链）。
+    /// 本地文件默认返回空；VLC/MPV wrapper 会读取并注入。
+    var httpHeaders: [String: String] {
+        return [:]
+    }
+
+    /// 是否为在线/虚拟文件。虚拟文件没有本地哈希，弹幕匹配改用文件名。
+    var isVirtualFile: Bool {
+        return false
+    }
+
+    /// 弹幕匹配使用的文件名（不含扩展名）；nil 时使用 fileName。
+    var danmakuMatchFileName: String? {
+        return nil
     }
     
     var isCanDelete: Bool {

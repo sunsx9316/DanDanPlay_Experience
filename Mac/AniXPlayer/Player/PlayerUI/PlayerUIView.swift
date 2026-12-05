@@ -99,6 +99,15 @@ class PlayerUIView: BaseView {
         bottomView.thumbnailButton.addTarget(self, action: #selector(onTouchThumbnailerButton(_:)))
         bottomView.danmakuSettingButton.addTarget(self, action: #selector(onTouchDanmakuButton(_:)))
         bottomView.danmakuConfigButton.addTarget(self, action: #selector(onTouchDanmakuConfigButton(_:)))
+        bottomView.onOverflowAction = { [weak self] action in
+            guard let self = self else { return }
+            switch action {
+            case .mediaSetting:
+                self.delegate?.onTouchMediaSettingButton(playerUIView: self, button: self.bottomView.moreButton)
+            case .danmakuSetting:
+                self.delegate?.onTouchDanmakuSettingButton(playerUIView: self, button: self.bottomView.moreButton)
+            }
+        }
         bottomView.danmakuTextField.delegate = self
         bottomView.progressSlider.addEvent(.mouseUp, action: { [weak self] (sender, _) in
             guard let self = self else { return }
@@ -398,6 +407,8 @@ class PlayerUIView: BaseView {
 
     //MARK: 其他私有方法
     private func setupInit() {
+        self.setAccessibilityIdentifier(AccessibilityID.Player.root)
+        self.miniProgressSlider.setAccessibilityIdentifier(AccessibilityID.Player.miniProgressSlider)
 
         self.addSubview(self.topView)
         self.addSubview(self.bottomView)

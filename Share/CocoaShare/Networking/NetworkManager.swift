@@ -68,9 +68,12 @@ class NetworkManager {
     ///   - url: url
     ///   - parameters: 参数
     ///   - complection: 完成回调
-    func post(url: String, parameters: Encodable = [String: String](), headers: HTTPHeaders? = nil, complection: @escaping((Result<Data, Error>) -> Void)) {
+    /// - Returns: 可取消的网络请求；调用方不需要时忽略即可
+    @discardableResult
+    func post(url: String, parameters: Encodable = [String: String](), headers: HTTPHeaders? = nil, complection: @escaping((Result<Data, Error>) -> Void)) -> DataRequest? {
         ANX.logInfo(.HTTP, "发起 post 请求 url: \(url), 参数: \(parameters)")
-        self.defaultSession.request(url, method: .post, parameters: parameters, encoder: JSONParameterEncoder.default, headers: headers).responseData { (response) in
+        let request = self.defaultSession.request(url, method: .post, parameters: parameters, encoder: JSONParameterEncoder.default, headers: headers)
+        request.responseData { (response) in
             switch response.result {
             case .success(let data):
                 
@@ -87,6 +90,7 @@ class NetworkManager {
                 complection(.failure(error))
             }
         }
+        return request
     }
     
     /// 发起delete请求
@@ -131,9 +135,11 @@ class NetworkManager {
     ///   - additionUrl: 附加路径，需要自己加/分隔符
     ///   - parameters: 参数
     ///   - complection: 完成回调
-    func postOnBaseURL(additionUrl: String, parameters: Encodable = [String: String](), complection: @escaping((Result<Data, Error>) -> Void)) {
+    /// - Returns: 可取消的网络请求；调用方不需要时忽略即可
+    @discardableResult
+    func postOnBaseURL(additionUrl: String, parameters: Encodable = [String: String](), complection: @escaping((Result<Data, Error>) -> Void)) -> DataRequest? {
         let tmpPath = apiVersion + additionUrl
-        self.post(url: self.baseURL + tmpPath, parameters: parameters, headers: createHeaders(path: tmpPath), complection: complection)
+        return self.post(url: self.baseURL + tmpPath, parameters: parameters, headers: createHeaders(path: tmpPath), complection: complection)
     }
     
     /// 基于baseurl 拼接 additionUrl发起delete请求
@@ -146,24 +152,37 @@ class NetworkManager {
         self.delete(url: self.baseURL + tmpPath, parameters: parameters, headers: createHeaders(path: tmpPath), complection: complection)
     }
 
+    /// 额外的 Bearer token 提供者（macOS OAuth 使用；默认 nil，不影响 iOS/tvOS）
+    var bearerTokenProvider: (() -> String?)?
+
+    /// 是否发送开放平台应用签名（X-AppId / X-Signature / X-Timestamp）
+    /// - macOS 目标态是「强制登录 + 纯 Bearer」，启动时设为 false；
+    /// - iOS/tvOS 保持默认 true，行为不变。
+    var appSignatureEnabled = true
+
     // 创建请求头
     private func createHeaders(path: String) -> HTTPHeaders {
         var header = HTTPHeaders()
         let version = AppInfoHelper.appVersion
         header.add(.userAgent("dandanplay/ios \(version)"))
-        if let loginInfo = Preferences.shared.loginInfo {
+
+        if let token = bearerTokenProvider?() {
+            header.add(.authorization(bearerToken: token))
+        } else if let loginInfo = Preferences.shared.loginInfo {
             header.add(.authorization(bearerToken: loginInfo.token))
         }
-        
-        let time = Int64(Date().timeIntervalSince1970)
-        let signature = hash(unixTimestamp: time, path: path)
-        header.add(name: "X-AppId", value: AppKey.appId)
-        header.add(name: "X-Signature", value: signature)
-        header.add(name: "X-Timestamp", value: "\(time)")
+
+        if appSignatureEnabled {
+            let time = Int64(Date().timeIntervalSince1970)
+            let signature = hash(unixTimestamp: time, path: path)
+            header.add(name: "X-AppId", value: AppKey.appId)
+            header.add(name: "X-Signature", value: signature)
+            header.add(name: "X-Timestamp", value: "\(time)")
 #if DEBUG
-        // 测试签名（强制启用验证）
-        header.add(name: "X-Auth", value: "1")
+            // 测试签名（强制启用验证）
+            header.add(name: "X-Auth", value: "1")
 #endif
+        }
         return header
     }
     
