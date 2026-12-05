@@ -101,8 +101,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             // macOS：强制登录 + 纯 Bearer，并清理旧 JWT。
             // 冒烟模式不读 Keychain，避免无人值守运行时弹出钥匙串授权框。
             MacAuthBootstrap.start(restoreSession: !PlaybackSmokeRunner.shared.isActive)
-            // 启动时不再自动弹出登录窗口：静默恢复会话失败时保持未登录，
-            // 需要登录的操作会通过 LoginGate 按需弹出，用户也可点「登录」手动进入。
+            if !PlaybackSmokeRunner.shared.isActive {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    MacAuthBootstrap.presentLoginIfNeeded()
+                }
+            }
         }
 
         NotificationCenter.default.addObserver(
