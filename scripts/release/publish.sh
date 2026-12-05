@@ -94,7 +94,12 @@ if [ "$PLATFORM" = "mac" ]; then
     # 1. 创建/使用 DMG
     DMG_NAME="AniXPlayer-${SHORT_VERSION}-build${BUILD}.dmg"
     if [[ "$APP_PATH" == *.dmg ]]; then
-        DMG_PATH="$APP_PATH"
+        # 已有 DMG 也要按版本命名后上传，保证 Release 附件名与 check_version.json 的 URL 一致。
+        DMG_DIR="$(dirname "$APP_PATH")"
+        DMG_PATH="$DMG_DIR/$DMG_NAME"
+        if [ "$APP_PATH" != "$DMG_PATH" ]; then
+            cp -f "$APP_PATH" "$DMG_PATH"
+        fi
         echo "使用已有 DMG: $DMG_PATH"
     else
         echo "=== 创建 DMG ==="
