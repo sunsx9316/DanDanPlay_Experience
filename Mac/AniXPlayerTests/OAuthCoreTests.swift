@@ -23,7 +23,7 @@ final class OAuthPKCETests: XCTestCase {
 }
 
 final class OAuthCallbackTests: XCTestCase {
-    private let redirect = "https://api.dandanplay.net/api/v2/oauth/callback/app/ddplaywin32v3"
+    private let redirect = "https://api.dandanplay.net/api/v2/oauth/callback/app/abc123"
 
     private func makeTransaction(createdAt: Date = Date()) -> OAuthTransaction {
         OAuthTransaction(
@@ -46,8 +46,8 @@ final class OAuthCallbackTests: XCTestCase {
         XCTAssertFalse(OAuthCallback.matches(URL(string: redirect + "/extra")!, redirectURI: redirect))
         XCTAssertFalse(OAuthCallback.matches(URL(string: redirect.replacingOccurrences(of: "https://", with: "http://"))!, redirectURI: redirect))
         XCTAssertFalse(OAuthCallback.matches(URL(string: redirect.replacingOccurrences(of: "api.dandanplay.net", with: "evil.example"))!, redirectURI: redirect))
-        XCTAssertFalse(OAuthCallback.matches(URL(string: redirect.replacingOccurrences(of: "/app/ddplaywin32v3", with: "/app/other"))!, redirectURI: redirect))
-        XCTAssertFalse(OAuthCallback.matches(URL(string: "https://api.dandanplay.net/api/v2/oauth/callback/app/ddplaywin32v3x")!, redirectURI: redirect))
+        XCTAssertFalse(OAuthCallback.matches(URL(string: redirect.replacingOccurrences(of: "/app/abc123", with: "/app/other"))!, redirectURI: redirect))
+        XCTAssertFalse(OAuthCallback.matches(URL(string: "https://api.dandanplay.net/api/v2/oauth/callback/app/abc123x")!, redirectURI: redirect))
     }
 
     func testParsesCode() throws {
