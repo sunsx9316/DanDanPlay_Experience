@@ -13,10 +13,10 @@ import Foundation
 /// 并在两个 auth host 上登记同路径回调。见 `docs/04-auth-oauth-migration.md` §3.6。
 enum OAuthClientIdentity {
     /// 开发/联调期使用的 client（已实测可授权）。
-    static let developmentClientId = "ddplaywin32v3"
+    static let developmentClientId = AppKey.appId
 
     /// 正式 macOS client。注册完成前暂时与开发期一致。
-    static let productionClientId = "ddplaywin32v3"
+    static let productionClientId = AppKey.appId
 
     static var current: String {
         if let override = ProcessInfo.processInfo.environment["DDP_OAUTH_CLIENT_ID"],
