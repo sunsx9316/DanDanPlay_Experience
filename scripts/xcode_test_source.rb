@@ -9,7 +9,9 @@
 #
 # 说明:
 #   - 测试 target 的源文件不在主 App target 中；
-#   - 该脚本只处理 AniXPlayerTests，重复执行是幂等的。
+#   - 新文件会放进与物理目录一致的 group；
+#   - 已在工程里的源码（App / Share）直接复用原 file reference，不再重复创建；
+#   - 重复执行是幂等的。
 
 ENV['GEM_HOME'] = File.expand_path('~/.gem/ruby/2.6.0')
 require 'xcodeproj'
@@ -27,8 +29,48 @@ project = Xcodeproj::Project.open(PROJECT_PATH)
 target = project.targets.find { |t| t.name == 'AniXPlayerTests' }
 abort '找不到 AniXPlayerTests target' unless target
 
-group = project.main_group.groups.find { |g| g.name == 'AniXPlayerTests' }
-abort '找不到 AniXPlayerTests group' unless group
+tests_group = project.main_group.groups.find { |g| g.display_name == 'AniXPlayerTests' }
+abort '找不到 AniXPlayerTests group' unless tests_group
+
+# 物理目录 -> group 索引
+def build_group_index(root_group)
+  index = {}
+  walk = lambda do |group|
+    index[group.real_path.to_s] ||= group
+    group.groups.each { |child| walk.call(child) }
+  end
+  walk.call(root_group)
+  index
+end
+
+def ensure_dir_group(index, abs_dir)
+  return index[abs_dir] if index.key?(abs_dir)
+
+  parent_dir = File.dirname(abs_dir)
+  return nil if parent_dir == abs_dir
+
+  parent = ensure_dir_group(index, parent_dir)
+  return nil unless parent
+
+  name = File.basename(abs_dir)
+  group = parent.new_group(name, name)
+  index[abs_dir] = group
+  group
+end
+
+def existing_reference(project, absolute)
+  project.main_group.recursive_children.find do |object|
+    next false unless object.is_a?(Xcodeproj::Project::Object::PBXFileReference)
+
+    begin
+      File.expand_path(object.real_path.to_s) == absolute
+    rescue StandardError
+      false
+    end
+  end
+end
+
+group_index = build_group_index(project.main_group)
 
 ARGV.each do |arg|
   absolute = File.expand_path(arg, ROOT)
@@ -37,21 +79,37 @@ ARGV.each do |arg|
     next
   end
 
-  # 相对路径必须以 AniXPlayerTests group 的真实目录为基准；
-  # 共享源码（../../Share/...）也能正确落到仓库内。
-  group_real = group.real_path
-  relative = Pathname.new(absolute).relative_path_from(group_real).to_s
-  filename = File.basename(absolute)
-
-  file_ref = group.files.find { |f| f.path == relative || f.path == filename }
+  file_ref = existing_reference(project, absolute)
+  created = false
   unless file_ref
+    group = ensure_dir_group(group_index, File.dirname(absolute))
+    unless group
+      warn "找不到可用的 group: #{absolute}"
+      next
+    end
+
+    relative = Pathname.new(absolute).relative_path_from(Pathname.new(group.real_path.to_s)).to_s
     file_ref = group.new_reference(relative)
+    file_ref.source_tree = '<group>'
+    created = true
   end
 
   already_added = target.source_build_phase.files.any? { |bf| bf.file_ref == file_ref }
   target.source_build_phase.add_file_reference(file_ref) unless already_added
 
-  puts "[Tests] #{already_added ? 'EXISTS' : 'ADDED'}: #{relative}"
+  display = begin
+    Pathname.new(absolute).relative_path_from(Pathname.new(ROOT)).to_s
+  rescue StandardError
+    absolute
+  end
+  status = if already_added
+             'EXISTS'
+           elsif created
+             'ADDED'
+           else
+             'LINKED'
+           end
+  puts "[Tests] #{status}: #{display}"
 end
 
 project.save
