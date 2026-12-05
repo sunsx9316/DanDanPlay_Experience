@@ -65,6 +65,9 @@ class PlayerViewController: ViewController {
     
     private weak var gotoLastWatchPointView: GotoLastWatchPointView?
 
+    /// 弹幕操作气泡（复制/屏蔽），悬浮在播放器视图上
+    private weak var danmakuOperationOverlay: DanmakuOperationOverlayView?
+
     // MARK: - PiP
 
     private var pipController: AVPictureInPictureController?
@@ -96,7 +99,6 @@ class PlayerViewController: ViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         
-        UIViewController.attemptRotationToDeviceOrientation()
         self.navigationController?.setNavigationBarHidden(true, animated: animated)
     }
 
@@ -108,6 +110,11 @@ class PlayerViewController: ViewController {
         }
     }
     
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        self.hideDanmakuOperationMenu()
+    }
+
     deinit {
         self.playerModel.mediaModel.terminate()
     }
@@ -310,6 +317,11 @@ class PlayerViewController: ViewController {
     override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation {
         return .landscapeLeft
     }
+
+//    @available(iOS 26.0, *)
+//    override var prefersInterfaceOrientationLocked: Bool {
+//        return true
+//    }
     
     override var prefersHomeIndicatorAutoHidden: Bool {
         if !isViewLoaded {
@@ -450,7 +462,7 @@ class PlayerViewController: ViewController {
         if let parentFile = item?.parentFile {
             let vc = FileBrowserViewController(with: parentFile, selectedFile: item, filterType: type)
             vc.delegate = self
-            let nav = NavigationController(rootViewController: vc)
+            let nav = PlayerModalNavigationController(rootViewController: vc)
             nav.modalPresentationStyle = .custom
             nav.transitioningDelegate = self.animater
             self.present(nav, animated: true, completion: nil)
@@ -479,52 +491,77 @@ class PlayerViewController: ViewController {
         view.hide(animated: true, afterDelay: 0.8)
     }
     
-}
+    // MARK: - 弹幕操作菜单
 
-extension PlayerViewController: UIPopoverPresentationControllerDelegate {
-    func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle {
-        return UIDevice.current.isPad ? .popover : .none
+    private func showDanmakuOperationMenu(
+        danmakuFrame: CGRect,
+        onCopy: @escaping () -> Void,
+        onFilter: @escaping () -> Void
+    ) {
+        self.hideDanmakuOperationMenu(notifyDeselect: false)
+
+        let menu = DanmakuOperationMenuView()
+        menu.onTouchCopy = onCopy
+        menu.onTouchFilter = onFilter
+
+        let overlay = DanmakuOperationOverlayView(menuView: menu)
+        overlay.onDismiss = { [weak self] in
+            self?.hideDanmakuOperationMenu()
+        }
+        self.view.addSubview(overlay)
+        overlay.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        self.view.layoutIfNeeded()
+
+        let safeBounds = self.view.bounds.inset(by: self.view.safeAreaInsets)
+        let menuLayout = DanmakuOperationMenuLayout.layout(
+            danmakuFrame: danmakuFrame,
+            in: safeBounds
+        )
+        overlay.updateLayout(menuLayout)
+        self.danmakuOperationOverlay = overlay
     }
+
+    private func hideDanmakuOperationMenu(notifyDeselect: Bool = true) {
+        guard let overlay = self.danmakuOperationOverlay else { return }
+
+        overlay.removeFromSuperview()
+        self.danmakuOperationOverlay = nil
+
+        if notifyDeselect {
+            self.danmakuModel.deselectDanmaku()
+        }
+    }
+
 }
 
 //MARK: - PlayerUIViewDelegate
 extension PlayerViewController: PlayerUIViewDelegate {
     func singleTap(playerUIView: PlayerUIView, point: CGPoint, showUIViewCallBack: @escaping (() -> Void)) {
 
-
         let pointInDanmakuCanvas = self.danmakuModel.danmakuView.convert(point, from: playerUIView)
         if let danmakuCanvas = self.danmakuModel.selectedDanmaku(at: pointInDanmakuCanvas) {
             /// 命中弹幕，弹出气泡
             ANX.logInfo(.player, "[Player] 点击弹幕")
-            let vc = DanmakuOperationViewViewController()
-            vc.onTouchCopyButtonCallBack = { [weak self] avc in
-                avc.dismiss(animated: true)
-                self?.danmakuModel.copyDanmkuText(danmakuCanvas)
-                ANX.logInfo(.player, "[Player] 复制弹幕文本")
-            }
-
-            vc.onTouchFilterButtonCallBack = { [weak self] avc in
-                avc.dismiss(animated: true)
-                self?.danmakuModel.onAddFilterDanmku(danmakuCanvas)
-                ANX.logInfo(.player, "[Player] 屏蔽该弹幕")
-            }
-
-            vc.dismissCallBack = { [weak self] avc in
-                self?.danmakuModel.deselectDanmaku()
-            }
-
-            vc.modalPresentationStyle = .popover
-            vc.popoverPresentationController?.sourceView = self.danmakuModel.danmakuView
-            vc.popoverPresentationController?.sourceRect = CGRect(x: danmakuCanvas.frame.midX, y: danmakuCanvas.frame.maxY, width: 0, height: 0);
-            vc.popoverPresentationController?.permittedArrowDirections = .up;
-            vc.preferredContentSize = CGSize.init(width: 120, height: 50);
-
-            if let pres = vc.presentationController {
-                pres.delegate = self
-            }
-
-            self.present(vc, animated: true, completion: nil)
+            let danmakuFrame = self.danmakuModel.danmakuView.convert(danmakuCanvas.frame, to: self.view)
+            self.showDanmakuOperationMenu(
+                danmakuFrame: danmakuFrame,
+                onCopy: { [weak self] in
+                    guard let self = self else { return }
+                    self.hideDanmakuOperationMenu()
+                    self.danmakuModel.copyDanmkuText(danmakuCanvas)
+                    ANX.logInfo(.player, "[Player] 复制弹幕文本")
+                },
+                onFilter: { [weak self] in
+                    guard let self = self else { return }
+                    self.hideDanmakuOperationMenu()
+                    self.danmakuModel.onAddFilterDanmku(danmakuCanvas)
+                    ANX.logInfo(.player, "[Player] 屏蔽该弹幕")
+                }
+            )
         } else {
+            self.hideDanmakuOperationMenu(notifyDeselect: false)
             showUIViewCallBack()
             self.danmakuModel.deselectDanmaku()
         }
@@ -735,7 +772,7 @@ extension PlayerViewController: DanmakuSettingViewControllerDelegate {
         }
         
         let vc = FilterDanmakuViewController(danmakuModel: self.danmakuModel)
-        let nav = NavigationController(rootViewController: vc)
+        let nav = PlayerModalNavigationController(rootViewController: vc)
         nav.modalPresentationStyle = .custom
         nav.transitioningDelegate = self.animater
         self.present(nav, animated: true, completion: nil)
@@ -751,7 +788,7 @@ extension PlayerViewController: DanmakuSettingViewControllerDelegate {
         }
 
         let vc = DanmakuListViewController(danmakuModel: self.danmakuModel)
-        let nav = NavigationController(rootViewController: vc)
+        let nav = PlayerModalNavigationController(rootViewController: vc)
         nav.modalPresentationStyle = .custom
         nav.transitioningDelegate = self.animater
         self.present(nav, animated: true, completion: nil)
@@ -767,7 +804,7 @@ extension PlayerViewController: DanmakuSettingViewControllerDelegate {
             vc.showPlayNowItem = false
             vc.delegate = self
             
-            let nav = NavigationController(rootViewController: vc)
+            let nav = PlayerModalNavigationController(rootViewController: vc)
             nav.modalPresentationStyle = .custom
             nav.transitioningDelegate = self.animater
             self.present(nav, animated: true, completion: nil)
@@ -784,7 +821,7 @@ extension PlayerViewController: MediaSettingViewControllerDelegate {
         }
         
         let vc = SelectedFontViewController(mediaModel: self.mediaModel)
-        let nav = NavigationController(rootViewController: vc)
+        let nav = PlayerModalNavigationController(rootViewController: vc)
         nav.modalPresentationStyle = .custom
         nav.transitioningDelegate = self.animater
         self.present(nav, animated: true, completion: nil)

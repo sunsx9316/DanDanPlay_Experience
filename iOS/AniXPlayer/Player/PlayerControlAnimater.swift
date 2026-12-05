@@ -50,10 +50,11 @@ extension PlayerControlAnimater {
             }))
             
             containerView.addSubview(toVC.view)
-            let width = containerView.frame.width * 0.5
-            toVC.view.frame = CGRect(x: containerView.frame.width, y: 0, width: width, height: containerView.frame.height)
+            let containerWidth = containerView.bounds.width
+            let width = PlayerControlPanelLayout.width(containerWidth: containerWidth)
+            toVC.view.frame = CGRect(x: containerWidth, y: 0, width: width, height: containerView.bounds.height)
             UIView.animate(withDuration: self.transitionDuration(using: transitionContext), delay: 0, usingSpringWithDamping: 1, initialSpringVelocity: 9, options: .curveEaseInOut, animations: {
-                toVC.view.frame.origin.x = containerView.frame.width - width
+                toVC.view.frame.origin.x = containerWidth - width
             }) { (finished) in
                 transitionContext.completeTransition(finished)
             }
@@ -76,7 +77,7 @@ extension PlayerControlAnimater {
             containerView.addSubview(fromVC.view)
             
             UIView.animate(withDuration: self.transitionDuration(using: transitionContext), delay: 0, usingSpringWithDamping: 1, initialSpringVelocity: 9, options: .curveEaseInOut, animations: {
-                fromVC.view.frame.origin.x = containerView.frame.width
+                fromVC.view.frame.origin.x = containerView.bounds.width
             }) { (finished) in
                 transitionContext.completeTransition(finished)
                 self.didFinishAnimateCallBack?(finished)
