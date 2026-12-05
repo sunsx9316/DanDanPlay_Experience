@@ -958,13 +958,6 @@
 			path = PlaybackSmoke;
 			sourceTree = "<group>";
 		};
-		1FB4061B2CF320FF661AF82C /* User */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = User;
-			sourceTree = "<group>";
-		};
 		204DC3C3B046A9AAA52AE556 /* Timeline */ = {
 			isa = PBXGroup;
 			children = (
@@ -1612,7 +1605,6 @@
 				89945FF328CA3BAF009AC640 /* AniXPlayer.entitlements */,
 				89945FEE28CA3BAF009AC640 /* Assets.xcassets */,
 				89DADA0D2FD05F2300C71A33 /* Localizable.xcstrings */,
-				BC2FEAEF07F204E92B415F61 /* Main */,
 				ED701DCBEE1FD3A91E9182ED /* HomePage */,
 				957ED334B2E0E66C79506813 /* BangumiDetail */,
 				43F77C4E05418E0933A7ABFE /* PlayerLaunchViewController.swift */,
@@ -1980,14 +1972,6 @@
 				A61C002FE36C675DB1F9327C /* DanmakuListViewController.swift */,
 			);
 			path = DanmakuList;
-			sourceTree = "<group>";
-		};
-		BC2FEAEF07F204E92B415F61 /* Main */ = {
-			isa = PBXGroup;
-			children = (
-				1FB4061B2CF320FF661AF82C /* User */,
-			);
-			path = Main;
 			sourceTree = "<group>";
 		};
 		C7FF7802F841D89996F34D02 /* Account */ = {
