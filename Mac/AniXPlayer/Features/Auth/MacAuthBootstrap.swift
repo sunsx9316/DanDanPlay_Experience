@@ -34,4 +34,11 @@ enum MacAuthBootstrap {
             _ = await SessionStore.shared.restoreIfPossible()
         }
     }
+
+    /// 首启/未登录时展示登录窗口；取消后仍可使用本地播放。
+    static func presentLoginIfNeeded() {
+        Task { @MainActor in
+            _ = await LoginGate.shared.ensureLoggedIn()
+        }
+    }
 }
