@@ -60,6 +60,36 @@ VERSION_TAG="${PLATFORM}-v${SHORT_VERSION}-${BUILD}"
 # 更新仓库（dandanplay_mac_update）保持旧格式 vX.Y.Z
 UPDATE_TAG="v${SHORT_VERSION}"
 
+# 校验/创建版本 tag 并推送到 origin
+# tag 必须指向当前 HEAD（版本号提交）。gh release create 在 tag 不存在时
+# 会按远端默认分支 HEAD 自动建 tag，若版本号提交尚未推送就会指向旧提交，
+# 所以 tag 一律由这里创建并推送，Release 阶段用 --verify-tag 只做校验。
+ensure_version_tag() {
+    local tag="$1" head remote_sha
+    head="$(git rev-parse HEAD)"
+
+    if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+        if [ "$(git rev-parse "$tag^{commit}")" != "$head" ]; then
+            echo "错误: 本地 tag $tag 指向 $(git rev-parse --short "$tag")，当前 HEAD 是 $(git rev-parse --short HEAD)" >&2
+            echo "  确认后可用 git tag -f $tag HEAD 修正" >&2
+            exit 1
+        fi
+        echo "Tag $tag 已存在，指向当前提交"
+    else
+        git tag "$tag"
+        echo "创建 tag $tag -> $(git rev-parse --short HEAD)"
+    fi
+
+    remote_sha="$(git ls-remote --tags origin "refs/tags/$tag" | awk 'NR==1{print $1}')"
+    if [ -n "$remote_sha" ] && [ "$remote_sha" != "$head" ]; then
+        echo "错误: 远端 tag $tag 已指向 ${remote_sha:0:7}，与当前 HEAD $(git rev-parse --short HEAD) 不一致" >&2
+        echo "  确认远端 tag 位置后可用 git push --force origin $tag 修正" >&2
+        exit 1
+    fi
+
+    git push origin "$tag"
+}
+
 if [ "$PLATFORM" = "mac" ]; then
     # 1. 创建/使用 DMG
     DMG_NAME="AniXPlayer-${SHORT_VERSION}-build${BUILD}.dmg"
@@ -73,14 +103,21 @@ if [ "$PLATFORM" = "mac" ]; then
         echo "DMG: $DMG_PATH"
     fi
 
-    # 2. GitHub Release
+    # 2. 推送版本号 commit 和 tag（tag 必须先于 Release 存在于远端）
+    echo "=== Push 主仓库 ==="
+    CURRENT_BRANCH=$(git branch --show-current)
+    git push origin "$CURRENT_BRANCH"
+    ensure_version_tag "$VERSION_TAG"
+
+    # 3. GitHub Release（--verify-tag: 使用已推送的 tag，不再自动创建）
     echo "=== 创建 GitHub Release ==="
     gh release create "$VERSION_TAG" \
+        --verify-tag \
         --title "$VERSION_TAG" \
         --notes-file "$CHANGELOG_FILE" \
         "$DMG_PATH"
 
-    # 3. Gitee Release（打 tag，DMG 不传——通常超 100MB 限制）
+    # 4. Gitee Release（打 tag，DMG 不传——通常超 100MB 限制）
     GITEE_TOKEN="${GITEE_TOKEN:-}"
     if [ -n "$GITEE_TOKEN" ]; then
         UPDATE_REPO="${UPDATE_REPO_PATH:-$REPO_ROOT/../dandanplay_mac_update}"
@@ -105,17 +142,6 @@ if [ "$PLATFORM" = "mac" ]; then
     else
         echo "提示: 未设置 GITEE_TOKEN，跳过 Gitee Release"
     fi
-
-    # 4. push 主仓库（版本号 commit + tag）
-    echo "=== Push 主仓库 ==="
-    CURRENT_BRANCH=$(git branch --show-current)
-    git push origin "$CURRENT_BRANCH"
-    if git rev-parse "$VERSION_TAG" >/dev/null 2>&1; then
-        echo "Tag 已存在，跳过创建"
-    else
-        git tag "$VERSION_TAG"
-    fi
-    git push origin "$VERSION_TAG" 2>/dev/null || echo "Tag 可能已存在于远端，跳过 push"
 
     # 5. 更新 check_version.json
     echo "=== 更新 check_version.json ==="
@@ -180,8 +206,7 @@ elif [ "$PLATFORM" = "ios" ] || [ "$PLATFORM" = "tvos" ]; then
 
     # Tag + push 主仓库
     echo "=== Tag 主仓库 ==="
-    git tag "$VERSION_TAG"
-    git push origin "$VERSION_TAG"
+    ensure_version_tag "$VERSION_TAG"
 
     if [ "$TESTFLIGHT_AUTO" = "1" ]; then
         echo "=== TestFlight 自动分发 ==="
