@@ -317,7 +317,8 @@ class WelcomeShellTapView: NSView {
         wantsLayer = true
         layer?.cornerRadius = 9
         layer?.cornerCurve = .continuous
-        focusRingType = .exterior
+        // 自定义点击视图不显示系统焦点环，避免鼠标点选或首次自动聚焦留下蓝色外框。
+        focusRingType = .none
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
         updateColors()
@@ -327,15 +328,9 @@ class WelcomeShellTapView: NSView {
         return isTapEnabled && isEnabledForTap
     }
 
-    override var focusRingMaskBounds: NSRect {
-        return bounds
-    }
-
-    override func drawFocusRingMask() {
-        NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 9, yRadius: 9).fill()
-    }
-
     override func becomeFirstResponder() -> Bool {
+        // 兜底：即使外部把 focusRingType 改回其它值，也保持无焦点环。
+        focusRingType = .none
         needsDisplay = true
         return super.becomeFirstResponder()
     }
